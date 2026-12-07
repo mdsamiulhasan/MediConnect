@@ -8,12 +8,15 @@ public sealed class ReportsController : Controller
     [HttpGet]
     public IActionResult Index() => _session.IsAuthenticated ? View() : RedirectToAction("Login", "Account");
     [HttpGet]
-    public async Task<IActionResult> Export(DateOnly? from, DateOnly? to)
+    public async Task<IActionResult> Export(DateOnly? from, DateOnly? to, string? preset)
     {
         if (!_session.IsAuthenticated) return RedirectToAction("Login", "Account");
-        if (from.HasValue != to.HasValue || (from.HasValue && (from > to || to > DateOnly.FromDateTime(DateTime.Today) || to!.Value.DayNumber - from!.Value.DayNumber > 365))) return BadRequest();
-        var (ok, data, type) = await _api.CsvAsync(_session.GetAccessToken(), from, to);
-        if (!ok || data is null) return Forbid();
+        preset=string.IsNullOrWhiteSpace(preset)?"last30":preset;
+        if (preset.Equals("custom",StringComparison.OrdinalIgnoreCase)
+            ? (!from.HasValue||!to.HasValue||from>to||to>DateOnly.FromDateTime(DateTime.UtcNow)||to!.Value.DayNumber-from!.Value.DayNumber>365)
+            : from.HasValue||to.HasValue) return BadRequest("Invalid report date range.");
+        var (ok, data, type, status) = await _api.CsvAsync(_session.GetAccessToken(), from, to,preset);
+        if (!ok || data is null) return status==(int)System.Net.HttpStatusCode.Forbidden?Forbid():StatusCode(status==0?503:status,"Report export is unavailable or the request was invalid.");
         return File(data, type ?? "text/csv", "mediconnect-report.csv");
     }
 }

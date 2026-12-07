@@ -187,6 +187,8 @@ public class DoctorProfileService
 
     public async Task<(bool Success, string Message)> SetPublicVisibilityAsync(int doctorId, bool isPublic, int callerUserId)
     {
+        if (!await _userRoleRepository.UserExistsAsync(callerUserId))
+            return (false, "Only an active Super Admin can change public Doctor visibility.");
         var roles = await _userRoleRepository.GetUserRolesAsync(callerUserId);
         if (!IsSuperAdmin(roles)) return (false, "Only Super Admin can change public Doctor visibility.");
         var updated = await _doctorProfileRepository.SetPublicVisibilityAsync(doctorId, isPublic);

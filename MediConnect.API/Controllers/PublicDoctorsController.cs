@@ -18,7 +18,7 @@ public sealed class PublicDoctorsController : ControllerBase
     public async Task<IActionResult> Search([FromQuery] string? search, [FromQuery] string? specialty,
         [FromQuery] int page = 1, [FromQuery] int pageSize = 12)
     {
-        if (page < 1 || pageSize is < 1 or > 50 || (search?.Length ?? 0) > 100 || (specialty?.Length ?? 0) > 100)
+        if (page < 1 || pageSize is < 1 or > 50 || page > int.MaxValue / pageSize + 1 || (search?.Length ?? 0) > 100 || (specialty?.Length ?? 0) > 100)
             return BadRequest(new { message = "Invalid search or pagination parameters." });
         try { return Ok(await _repository.SearchAsync(search, specialty, page, pageSize)); }
         catch (SqlException ex) when (ex.Number == 207)

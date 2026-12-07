@@ -11,7 +11,7 @@ public sealed class PublicDoctorsController : Controller
     [HttpGet]
     public async Task<IActionResult> Index(string? search, string? specialty, int page = 1)
     {
-        if (page < 1 || (search?.Length ?? 0) > 100 || (specialty?.Length ?? 0) > 100) return BadRequest();
+        if (page < 1 || page > int.MaxValue / 12 + 1 || (search?.Length ?? 0) > 100 || (specialty?.Length ?? 0) > 100) return BadRequest();
         try
         {
             var result = await _api.SearchAsync(search, specialty, page, 12);

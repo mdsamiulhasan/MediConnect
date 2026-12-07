@@ -20,7 +20,12 @@ public class HomeController : Controller
 
     public async Task<IActionResult> Index()
     {
-        try { ViewBag.FeaturedDoctors = (await _doctors.SearchAsync(null, null, 1, 4))?.Items ?? new List<PublicDoctorVM>(); }
+        try
+        {
+            var page = await _doctors.SearchAsync(null, null, 1, 4);
+            ViewBag.FeaturedDoctors = page?.Items ?? new List<PublicDoctorVM>();
+            ViewBag.DirectoryUnavailable = page is null;
+        }
         catch (HttpRequestException) { ViewBag.FeaturedDoctors = new List<PublicDoctorVM>(); ViewBag.DirectoryUnavailable = true; }
         return View();
     }

@@ -18,7 +18,7 @@ public sealed class PublicDoctorRepository
         using var connection = _factory.GetConnection();
         await connection.OpenAsync();
         using var command = new SqlCommand(@"
-SELECT DISTINCT d.DoctorId, d.Slug, d.FullName, d.Designation, d.PrimarySpecialty, d.ProfileImagePath,
+SELECT DISTINCT d.DoctorId, d.Slug, d.FullName, d.Designation, d.PrimarySpecialty, d.ProfileImagePath,d.IsActive,d.IsPublic,
        (SELECT STRING_AGG(q.Degree, N' | ') FROM dbo.DoctorQualifications q WHERE q.DoctorId=d.DoctorId) Qualifications
 FROM dbo.DoctorProfiles d
 WHERE d.IsActive=1 AND d.IsPublic=1
@@ -38,8 +38,8 @@ AND (@Specialty IS NULL OR d.PrimarySpecialty LIKE @Specialty ESCAPE N'~' OR EXI
                 DoctorId = reader.GetInt32(0), Slug = reader.IsDBNull(1) ? null : reader.GetString(1),
                 FullName = reader.GetString(2), Designation = reader.IsDBNull(3) ? null : reader.GetString(3),
                 PrimarySpecialty = reader.IsDBNull(4) ? null : reader.GetString(4),
-                ProfileImagePath = reader.IsDBNull(5) ? null : reader.GetString(5),
-                Qualifications = reader.IsDBNull(6) ? new() : reader.GetString(6).Split(" | ").ToList()
+                ProfileImagePath = MediConnect.API.Services.Doctor.PublicDoctorVisibilityPolicy.SafeImageReference(reader.IsDBNull(5) ? null : reader.GetString(5)),
+                Qualifications = reader.IsDBNull(8) ? new() : reader.GetString(8).Split(" | ").ToList()
             });
             await reader.NextResultAsync();
             var total = await reader.ReadAsync() ? reader.GetInt32(0) : 0;
@@ -54,15 +54,15 @@ AND (@Specialty IS NULL OR d.PrimarySpecialty LIKE @Specialty ESCAPE N'~' OR EXI
         var parsedId = 0;
         var usesId = slug.StartsWith("id-", StringComparison.Ordinal) && int.TryParse(slug.AsSpan(3), out parsedId) && parsedId > 0;
         using var command = new SqlCommand(usesId
-            ? "SELECT DoctorId,Slug,FullName,Designation,PrimarySpecialty,Biography,ProfileImagePath FROM dbo.DoctorProfiles WHERE IsActive=1 AND IsPublic=1 AND DoctorId=@DoctorId"
-            : "SELECT DoctorId,Slug,FullName,Designation,PrimarySpecialty,Biography,ProfileImagePath FROM dbo.DoctorProfiles WHERE IsActive=1 AND IsPublic=1 AND Slug=@Slug", connection);
+            ? "SELECT DoctorId,Slug,FullName,Designation,PrimarySpecialty,Biography,ProfileImagePath,IsActive,IsPublic FROM dbo.DoctorProfiles WHERE IsActive=1 AND IsPublic=1 AND DoctorId=@DoctorId"
+            : "SELECT DoctorId,Slug,FullName,Designation,PrimarySpecialty,Biography,ProfileImagePath,IsActive,IsPublic FROM dbo.DoctorProfiles WHERE IsActive=1 AND IsPublic=1 AND Slug=@Slug", connection);
         if (usesId) command.Parameters.Add("@DoctorId", SqlDbType.Int).Value = parsedId;
         else command.Parameters.Add("@Slug", SqlDbType.NVarChar, 220).Value = slug;
         PublicDoctorProfile? doctor;
         using (var reader = await command.ExecuteReaderAsync())
         {
-            if (!await reader.ReadAsync()) return null;
-            doctor = new PublicDoctorProfile { DoctorId=reader.GetInt32(0), Slug=reader.IsDBNull(1)?null:reader.GetString(1), FullName=reader.GetString(2), Designation=reader.IsDBNull(3)?null:reader.GetString(3), PrimarySpecialty=reader.IsDBNull(4)?null:reader.GetString(4), Biography=reader.IsDBNull(5)?null:reader.GetString(5), ProfileImagePath=reader.IsDBNull(6)?null:reader.GetString(6) };
+            if (!await reader.ReadAsync() || !MediConnect.API.Services.Doctor.PublicDoctorVisibilityPolicy.CanPublish(reader.GetBoolean(7),reader.GetBoolean(8))) return null;
+            doctor = new PublicDoctorProfile { DoctorId=reader.GetInt32(0), Slug=reader.IsDBNull(1)?null:reader.GetString(1), FullName=reader.GetString(2), Designation=reader.IsDBNull(3)?null:reader.GetString(3), PrimarySpecialty=reader.IsDBNull(4)?null:reader.GetString(4), Biography=reader.IsDBNull(5)?null:reader.GetString(5), ProfileImagePath=MediConnect.API.Services.Doctor.PublicDoctorVisibilityPolicy.SafeImageReference(reader.IsDBNull(6)?null:reader.GetString(6)) };
         }
         using (var cmd = new SqlCommand(@"SELECT Degree FROM dbo.DoctorQualifications WHERE DoctorId=@Id ORDER BY SortOrder,QualificationId;
 SELECT SpecializationName FROM dbo.DoctorSpecializations WHERE DoctorId=@Id ORDER BY SpecializationName;
@@ -84,11 +84,11 @@ SELECT c.ChamberName,c.Address,c.ContactNumber,c.AppointmentFee,c.MapUrl FROM db
             await reader.NextResultAsync(); while (await reader.ReadAsync()) doctor.Schedules.Add($"{reader.GetString(0)} - {new[] { "", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" }[reader.GetByte(2)]} {reader.GetTimeSpan(3):hh\\:mm}-{reader.GetTimeSpan(4):hh\\:mm}");
             await reader.NextResultAsync(); while (await reader.ReadAsync()) doctor.Chambers.Add(new PublicDoctorChamber { Name=reader.GetString(0), Address=reader.GetString(1), ContactNumber=reader.IsDBNull(2)?null:reader.GetString(2), AppointmentFee=reader.IsDBNull(3)?null:reader.GetDecimal(3), MapUrl=reader.IsDBNull(4)?null:reader.GetString(4) });
         }
-        using (var cmd = new SqlCommand(@"SELECT TOP (20) c.ContentId,c.Title,c.Description,c.ContentType,c.ThumbnailPath,c.PublishedAt FROM dbo.Contents c INNER JOIN dbo.DoctorProfiles d ON d.DoctorId=c.DoctorId WHERE c.DoctorId=@Id AND d.IsActive=1 AND d.IsPublic=1 AND c.IsDeleted=0 AND c.ContentStatus=N'Published' AND c.Visibility=N'Public' ORDER BY c.PublishedAt DESC,c.ContentId DESC", connection))
+        using (var cmd = new SqlCommand(@"SELECT TOP (20) c.ContentId,c.Title,c.Description,c.ContentType,c.PublishedAt FROM dbo.Contents c INNER JOIN dbo.DoctorProfiles d ON d.DoctorId=c.DoctorId WHERE c.DoctorId=@Id AND d.IsActive=1 AND d.IsPublic=1 AND c.IsDeleted=0 AND c.ContentStatus=N'Published' AND c.Visibility=N'Public' ORDER BY c.PublishedAt DESC,c.ContentId DESC", connection))
         {
             cmd.Parameters.Add("@Id", SqlDbType.Int).Value = doctor.DoctorId;
             using var reader = await cmd.ExecuteReaderAsync();
-            while (await reader.ReadAsync()) doctor.PublicContents.Add(new PublicDoctorContent { ContentId=reader.GetInt64(0), Title=reader.GetString(1), Description=reader.IsDBNull(2)?null:reader.GetString(2), ContentType=reader.GetString(3), ThumbnailPath=reader.IsDBNull(4)?null:reader.GetString(4), PublishedAt=reader.IsDBNull(5)?null:reader.GetDateTime(5) });
+            while (await reader.ReadAsync()) doctor.PublicContents.Add(new PublicDoctorContent { ContentId=reader.GetInt64(0), Title=reader.GetString(1), Description=reader.IsDBNull(2)?null:reader.GetString(2), ContentType=reader.GetString(3), PublishedAt=reader.IsDBNull(4)?null:reader.GetDateTime(4) });
         }
         return doctor;
     }

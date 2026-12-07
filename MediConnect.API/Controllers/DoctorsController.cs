@@ -3,6 +3,8 @@ using MediConnect.API.ViewModels.Doctor;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using MediConnect.API.Filters;
+using Microsoft.Data.SqlClient;
 
 namespace MediConnect.API.Controllers;
 
@@ -12,10 +14,12 @@ namespace MediConnect.API.Controllers;
 public class DoctorsController : ControllerBase
 {
     private readonly DoctorProfileService _doctorProfileService;
+    private readonly ILogger<DoctorsController> _logger;
 
-    public DoctorsController(DoctorProfileService doctorProfileService)
+    public DoctorsController(DoctorProfileService doctorProfileService, ILogger<DoctorsController> logger)
     {
         _doctorProfileService = doctorProfileService;
+        _logger = logger;
     }
 
     private int GetCallerUserId()
@@ -192,6 +196,8 @@ public class DoctorsController : ControllerBase
     }
 
     [HttpPatch("{id:int}/public-visibility")]
+    [RequirePermission("DOCTOR.MANAGE")]
+    [RequireMenuPermission("EDIT", "DOCTOR")]
     public async Task<IActionResult> SetPublicVisibility(int id, [FromBody] DoctorVisibilityVM request)
     {
         if (id <= 0 || !ModelState.IsValid) return BadRequest(ModelState);
@@ -207,5 +213,10 @@ public class DoctorsController : ControllerBase
             return Ok(new { message = result.Message });
         }
         catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (SqlException ex) when (ex.Number == 207)
+        {
+            _logger.LogWarning("Doctor public-visibility schema is not installed (SQL error {SqlErrorNumber}).", ex.Number);
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = "Public visibility settings are not configured." });
+        }
     }
 }

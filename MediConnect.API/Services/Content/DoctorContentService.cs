@@ -383,6 +383,7 @@ public class DoctorContentService
             if (!await _contentAccessRepository.IsActiveRoleAsync(roleId)) throw new ContentAccessNotFoundException();
         }
         await _contentAccessRepository.AddRoleAssignmentsAsync(contentId, roleIds);
+        await _notifications.ContentRoleAccessGrantedAsync(contentId, roleIds);
     }
 
     public async Task<bool> RemoveContentAccessUserAsync(long contentId, int callerUserId, int userId)

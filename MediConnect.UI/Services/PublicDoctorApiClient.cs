@@ -18,7 +18,8 @@ public sealed class PublicDoctorApiClient
     public async Task<PublicDoctorVM?> GetAsync(string slug)
     {
         using var response = await _http.GetAsync($"api/public/doctors/{Uri.EscapeDataString(slug)}");
-        if (response.StatusCode == HttpStatusCode.NotFound || !response.IsSuccessStatusCode) return null;
+        if (response.StatusCode == HttpStatusCode.NotFound) return null;
+        response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<PublicDoctorVM>();
     }
     public async Task<PublicContentDetailVM?> GetContentAsync(long id)

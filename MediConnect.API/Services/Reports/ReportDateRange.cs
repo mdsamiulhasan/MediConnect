@@ -4,7 +4,9 @@ public static class ReportDateRange
     public static bool TryResolve(DateOnly today, string? preset, DateOnly? from, DateOnly? to, out DateOnly start, out DateOnly end)
     {
         end=today; start=today.AddDays(-29);
-        switch ((preset ?? (from.HasValue || to.HasValue ? "custom" : "last30")).Trim().ToLowerInvariant())
+        var mode=(preset ?? (from.HasValue || to.HasValue ? "custom" : "last30")).Trim().ToLowerInvariant();
+        if(mode!="custom" && (from.HasValue||to.HasValue))return false;
+        switch (mode)
         {
             case "today": start=end=today; break;
             case "yesterday": start=end=today.AddDays(-1); break;

@@ -6,7 +6,8 @@ var builder = WebApplication.CreateBuilder(args);
 // ==========================================
 // 1. Add Services to the Container
 // ==========================================
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddDistributedMemoryCache();
 
@@ -76,6 +77,12 @@ builder.Services.AddHttpClient<ReportsApiClient>(client =>
 {
     client.BaseAddress = apiBaseUri;
     client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+builder.Services.AddHttpClient<NotificationsApiClient>(client =>
+{
+    client.BaseAddress = apiBaseUri;
+    client.Timeout = TimeSpan.FromSeconds(15);
 });
 
 builder.Services.AddScoped<UserSessionService>();

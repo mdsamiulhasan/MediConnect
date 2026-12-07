@@ -26,7 +26,6 @@ public sealed class PublicDoctorContent
     public string Title { get; set; } = "";
     public string? Description { get; set; }
     public string ContentType { get; set; } = "";
-    public string? ThumbnailPath { get; set; }
     public DateTime? PublishedAt { get; set; }
 }
 
