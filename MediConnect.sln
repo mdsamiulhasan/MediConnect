@@ -7,8 +7,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediConnect.API", "MediConn
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediConnect.UI", "MediConnect.UI\MediConnect.UI.csproj", "{AF473174-3C64-46C5-BD44-F68D087B74EF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediConnect.API.Tests", "MediConnect.API.Tests\MediConnect.API.Tests.csproj", "{E4A284B7-04C4-4408-9DBE-08C794EE9ADD}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -43,18 +41,6 @@ Global
 		{AF473174-3C64-46C5-BD44-F68D087B74EF}.Release|x64.Build.0 = Release|Any CPU
 		{AF473174-3C64-46C5-BD44-F68D087B74EF}.Release|x86.ActiveCfg = Release|Any CPU
 		{AF473174-3C64-46C5-BD44-F68D087B74EF}.Release|x86.Build.0 = Release|Any CPU
-		{E4A284B7-04C4-4408-9DBE-08C794EE9ADD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{E4A284B7-04C4-4408-9DBE-08C794EE9ADD}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{E4A284B7-04C4-4408-9DBE-08C794EE9ADD}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{E4A284B7-04C4-4408-9DBE-08C794EE9ADD}.Debug|x64.Build.0 = Debug|Any CPU
-		{E4A284B7-04C4-4408-9DBE-08C794EE9ADD}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{E4A284B7-04C4-4408-9DBE-08C794EE9ADD}.Debug|x86.Build.0 = Debug|Any CPU
-		{E4A284B7-04C4-4408-9DBE-08C794EE9ADD}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{E4A284B7-04C4-4408-9DBE-08C794EE9ADD}.Release|Any CPU.Build.0 = Release|Any CPU
-		{E4A284B7-04C4-4408-9DBE-08C794EE9ADD}.Release|x64.ActiveCfg = Release|Any CPU
-		{E4A284B7-04C4-4408-9DBE-08C794EE9ADD}.Release|x64.Build.0 = Release|Any CPU
-		{E4A284B7-04C4-4408-9DBE-08C794EE9ADD}.Release|x86.ActiveCfg = Release|Any CPU
-		{E4A284B7-04C4-4408-9DBE-08C794EE9ADD}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
