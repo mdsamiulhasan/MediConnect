@@ -1,0 +1,71 @@
+@model MediConnect.UI.Models.Patient.PatientEditVM
+@{
+    ViewData["Title"] = "My Patient Profile";
+}
+<div class="container py-4">
+    <h2 class="mb-3">My Patient Profile</h2>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-warning">@ViewBag.ErrorMessage</div>
+    }
+    else if (Model == null)
+    {
+        <div class="alert alert-info">No patient profile found for your account.</div>
+    }
+    else
+    {
+        <div class="card shadow-sm"><div class="card-body">
+            <form asp-action="MyProfile" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Patient Code</label>
+                        <input class="form-control" value="@Model.PatientCode" disabled />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PatientName" class="form-label"></label>
+                        <input asp-for="PatientName" class="form-control" />
+                        <span asp-validation-for="PatientName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Gender" class="form-label"></label>
+                        <input asp-for="Gender" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="DateOfBirth" class="form-label"></label>
+                        <input asp-for="DateOfBirth" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Address" class="form-label"></label>
+                        <input asp-for="Address" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="EmergencyContactName" class="form-label"></label>
+                        <input asp-for="EmergencyContactName" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="EmergencyContactPhone" class="form-label"></label>
+                        <input asp-for="EmergencyContactPhone" class="form-control" />
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div></div>
+    }
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

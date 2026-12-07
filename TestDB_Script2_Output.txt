@@ -1,0 +1,2 @@
+Changed database context to 'MediConnect_Test_DB'.
+Phase 03 authentication schema proposal definitions listed (not executed).

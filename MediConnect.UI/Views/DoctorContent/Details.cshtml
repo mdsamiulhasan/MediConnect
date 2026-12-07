@@ -1,0 +1,170 @@
+@model MediConnect.UI.Models.DoctorContent.DoctorContentVM
+@{
+    ViewData["Title"] = "Content Details";
+    var access = ViewBag.ContentAccess as MediConnect.UI.Models.DoctorContent.ContentAccessVM;
+}
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Content Details</h2>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary btn-sm" asp-action="Index">Back</a>
+            @if (ViewBag.CanManageContent == true)
+            {
+                @if (ViewBag.CanEditContent == true)
+                {
+                    <a class="btn btn-outline-primary btn-sm" asp-action="Access" asp-route-id="@Model.ContentId">Access settings</a>
+                    <a class="btn btn-primary btn-sm" asp-action="Edit" asp-route-id="@Model.ContentId">Edit</a>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3"><div class="card-body">
+        <h4 class="card-title">@Model.Title</h4>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Type</dt><dd class="col-sm-9">@Model.ContentType</dd>
+            <dt class="col-sm-3">Category</dt><dd class="col-sm-9">@(Model.CategoryName ?? "-")</dd>
+            <dt class="col-sm-3">Visibility</dt><dd class="col-sm-9">@Model.Visibility</dd>
+            <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@Model.ContentStatus</dd>
+            <dt class="col-sm-3">Published</dt><dd class="col-sm-9">@(Model.PublishedAt?.ToString("yyyy-MM-dd") ?? "-")</dd>
+            <dt class="col-sm-3">Download</dt><dd class="col-sm-9">@(Model.AllowDownload ? "Allowed" : "Not allowed")</dd>
+            <dt class="col-sm-3">Description</dt><dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Description) ? "-" : Model.Description)</dd>
+        </dl>
+        <hr />
+        @if (ViewBag.CanManageContent == true)
+        {
+        <div class="d-flex flex-wrap gap-2">
+            @if (ViewBag.CanEditContent == true)
+            {
+            <form asp-action="Publish" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.ContentId" />
+                <input type="hidden" name="rowVersion" value="@Model.RowVersion" />
+                <button type="submit" class="btn btn-sm btn-success" @(Model.ContentStatus == "Published" ? "disabled" : "")>Publish</button>
+            </form>
+            }
+            @if (ViewBag.CanEditContent == true)
+            {
+            <form asp-action="Unpublish" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.ContentId" />
+                <input type="hidden" name="rowVersion" value="@Model.RowVersion" />
+                <button type="submit" class="btn btn-sm btn-outline-warning" @(Model.ContentStatus == "Draft" ? "disabled" : "")>Unpublish</button>
+            </form>
+            }
+            @if (ViewBag.CanDeleteContent == true)
+            {
+            <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this content?');">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.ContentId" />
+                <input type="hidden" name="rowVersion" value="@Model.RowVersion" />
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+            }
+        </div>
+        }
+    </div></div>
+
+    @if (access != null)
+    {
+        <div class="card mb-3"><div class="card-body">
+            <h5 class="card-title">Access grants</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <strong>Users</strong>
+                    @if (access.Users.Count == 0)
+                    {
+                        <p class="text-muted mb-0">No users assigned.</p>
+                    }
+                    else
+                    {
+                        <ul class="mb-0">@foreach (var user in access.Users) { <li>@user.FullName @(user.IsActive ? "" : "(inactive)")</li> }</ul>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <strong>Roles</strong>
+                    @if (access.Roles.Count == 0)
+                    {
+                        <p class="text-muted mb-0">No roles assigned.</p>
+                    }
+                    else
+                    {
+                        <ul class="mb-0">@foreach (var role in access.Roles) { <li>@role.RoleName @(role.IsActive ? "" : "(inactive)")</li> }</ul>
+                    }
+                </div>
+            </div>
+        </div></div>
+    }
+
+    <div class="card shadow-sm"><div class="card-body">
+        <h5 class="card-title">Files</h5>
+        @if (Model.Files.Count == 0)
+        {
+            <p class="text-muted mb-0">No files uploaded yet.</p>
+        }
+        else
+        {
+            <div class="list-group mb-3">
+            @foreach (var f in Model.Files)
+            {
+                <div class="list-group-item d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <div>@f.OriginalFileName @(f.IsPrimary ? "(Primary)" : "")</div>
+                        <small class="text-muted">@f.MimeType &middot; @f.FileSizeBytes bytes</small>
+                        <div class="mt-2">
+                            @if (f.MimeType.StartsWith("image/"))
+                            {
+                                <img src="@Url.Action("File", "DoctorContent", new { id = Model.ContentId, fileId = f.FileId })" alt="@f.OriginalFileName" class="img-fluid" style="max-height:240px;" />
+                            }
+                            else if (f.MimeType.StartsWith("video/"))
+                            {
+                                <video controls style="max-width:100%;height:auto;" preload="metadata">
+                                    <source src="@Url.Action("File", "DoctorContent", new { id = Model.ContentId, fileId = f.FileId })" type="@f.MimeType" />
+                                </video>
+                            }
+                            else if (f.MimeType.StartsWith("audio/"))
+                            {
+                                <audio controls preload="metadata">
+                                    <source src="@Url.Action("File", "DoctorContent", new { id = Model.ContentId, fileId = f.FileId })" type="@f.MimeType" />
+                                </audio>
+                            }
+                            else
+                            {
+                                <a href="@Url.Action("File", "DoctorContent", new { id = Model.ContentId, fileId = f.FileId })" target="_blank" rel="noopener">Open / Download file</a>
+                            }
+                        </div>
+                    </div>
+                    @if (ViewBag.CanManageContent == true && ViewBag.CanDeleteContent == true)
+                    {
+                        <form asp-action="DeleteFile" method="post" onsubmit="return confirm('Delete this file?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.ContentId" />
+                            <input type="hidden" name="fileId" value="@f.FileId" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete File</button>
+                        </form>
+                    }
+                </div>
+            }
+            </div>
+        }
+        @if (ViewBag.CanManageContent == true && ViewBag.CanAddContent == true)
+        {
+            <form asp-action="UploadFile" asp-route-id="@Model.ContentId" method="post" enctype="multipart/form-data" class="d-flex gap-2 align-items-end">
+                @Html.AntiForgeryToken()
+                <div class="flex-grow-1">
+                    <label class="form-label">Upload additional media</label>
+                    <input type="file" name="file" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-outline-primary">Upload</button>
+            </form>
+        }
+    </div></div>
+</div>

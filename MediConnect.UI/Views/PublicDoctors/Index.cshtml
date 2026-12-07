@@ -1,0 +1,23 @@
+@model MediConnect.UI.Models.PublicDoctorPageVM
+@{ ViewData["Title"] = "Find a doctor"; var pages = Math.Max(1, (int)Math.Ceiling(Model.Total / (double)Math.Max(1, Model.PageSize))); }
+<h1>Find a doctor</h1>
+<form method="get" class="row g-2 mb-4" role="search">
+ <div class="col-md-5"><label for="search" class="form-label">Name, specialty, designation, or qualification</label><input id="search" name="search" value="@ViewBag.Search" maxlength="100" class="form-control" /></div>
+ <div class="col-md-4"><label for="specialty" class="form-label">Specialization</label><input id="specialty" name="specialty" value="@ViewBag.Specialty" maxlength="100" class="form-control" /></div>
+ <div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+@if (ViewBag.ErrorMessage != null) { <p class="alert alert-warning">@ViewBag.ErrorMessage</p> }
+else if (Model.Items.Count == 0) { <p>No active doctor profiles match this search.</p> }
+<div class="row g-3">
+@foreach (var doctor in Model.Items)
+{
+ <div class="col-md-6 col-xl-4"><article class="card h-100">
+ @if (!string.IsNullOrWhiteSpace(doctor.ProfileImagePath)) { <img src="@doctor.ProfileImagePath" alt="Profile of @doctor.FullName" class="card-img-top" loading="lazy" /> }
+ <div class="card-body"><h2 class="h5">@doctor.FullName</h2><p>@doctor.Designation</p><p class="text-primary">@doctor.PrimarySpecialty</p>
+ @if (doctor.Qualifications.Count > 0) { <p class="small"><strong>Qualifications:</strong> @string.Join(", ", doctor.Qualifications)</p> }
+ <a class="btn btn-outline-primary" asp-action="Details" asp-route-slug="@(string.IsNullOrWhiteSpace(doctor.Slug) ? $"id-{doctor.DoctorId}" : doctor.Slug)">View profile</a></div></article></div>
+}
+</div>
+@if (pages > 1) { <nav aria-label="Doctor directory pages" class="mt-4"><ul class="pagination">
+@for (var p = 1; p <= pages; p++) { <li class="page-item @(p == Model.Page ? "active" : "")"><a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-search="@ViewBag.Search" asp-route-specialty="@ViewBag.Specialty">@p</a></li> }
+</ul></nav> }

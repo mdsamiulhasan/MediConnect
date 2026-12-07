@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "Home";
+    var featured = ViewBag.FeaturedDoctors as List<MediConnect.UI.Models.PublicDoctorVM> ?? new();
+}
+<section class="rounded-4 p-5 mb-4 text-white" style="background:linear-gradient(120deg,#0b6876,#168b91)">
+    <p class="text-uppercase fw-semibold mb-2">MediConnect</p>
+    <h1 class="display-5 fw-bold">Care starts with the right connection.</h1>
+    <p class="lead">Find a doctor and explore available care information.</p>
+    <form asp-controller="PublicDoctors" asp-action="Index" method="get" class="row g-2 mt-3" role="search">
+        <div class="col-md-8"><label class="visually-hidden" for="doctor-search">Doctor, specialty, or qualification</label><input id="doctor-search" name="search" class="form-control form-control-lg" placeholder="Doctor, specialty, qualification" /></div>
+        <div class="col-md-4"><button class="btn btn-light btn-lg w-100" type="submit">Search doctors</button></div>
+    </form>
+</section>
+<div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h3">Featured doctors</h2><a asp-controller="PublicDoctors" asp-action="Index">Browse directory</a></div>
+@if (ViewBag.DirectoryUnavailable == true) { <p class="alert alert-warning">The doctor directory is temporarily unavailable.</p> }
+else if (featured.Count == 0) { <p class="text-muted">No active doctor profiles are currently available.</p> }
+else
+{
+    <div class="row g-3">
+    @foreach (var doctor in featured)
+    {
+        <div class="col-sm-6 col-lg-3"><article class="card h-100 shadow-sm">
+            @if (!string.IsNullOrWhiteSpace(doctor.ProfileImagePath)) { <img src="@doctor.ProfileImagePath" class="card-img-top" alt="Profile of @doctor.FullName" loading="lazy" /> }
+            <div class="card-body"><h3 class="h5">@doctor.FullName</h3><p class="text-muted">@doctor.Designation</p><p>@doctor.PrimarySpecialty</p><a asp-controller="PublicDoctors" asp-action="Details" asp-route-slug="@(string.IsNullOrWhiteSpace(doctor.Slug) ? $"id-{doctor.DoctorId}" : doctor.Slug)" class="btn btn-outline-primary">View profile</a></div>
+        </article></div>
+    }
+    </div>
+}

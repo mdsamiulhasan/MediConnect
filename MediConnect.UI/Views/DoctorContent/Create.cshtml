@@ -1,0 +1,83 @@
+@model MediConnect.UI.Models.DoctorContent.DoctorContentEditVM
+@{
+    ViewData["Title"] = "Add Content";
+    var categories = ViewBag.Categories as List<MediConnect.UI.Models.DoctorContent.ContentCategoryVM> ?? new();
+}
+<div class="container py-4">
+    <h2 class="mb-3">Add New Content</h2>
+    <div class="card shadow-sm"><div class="card-body">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="CategoryId" class="form-label">Category</label>
+                    <select asp-for="CategoryId" class="form-select">
+                        <option value="">-- None --</option>
+                        @foreach (var cat in categories)
+                        {
+                            <option value="@cat.CategoryId" selected="@(Model.CategoryId == cat.CategoryId)">@cat.CategoryName</option>
+                        }
+                    </select>
+                </div>
+                @if (ViewBag.Doctors != null)
+                {
+                    <div class="col-md-4">
+                        <label asp-for="DoctorId" class="form-label">Doctor</label>
+                        <select asp-for="DoctorId" class="form-select">
+                            <option value="">-- Select Doctor --</option>
+                            @foreach (var doc in ViewBag.Doctors as List<MediConnect.UI.Models.Doctor.DoctorProfileVM> ?? new())
+                            {
+                                <option value="@doc.DoctorId">@doc.FullName</option>
+                            }
+                        </select>
+                        <span asp-validation-for="DoctorId" class="text-danger"></span>
+                    </div>
+                }
+                <div class="col-md-4">
+                    <label asp-for="ContentType" class="form-label">Content Type</label>
+                    <select asp-for="ContentType" class="form-select">
+                        <option>Article</option><option>Document</option><option>Image</option><option>Audio</option><option>Video</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Visibility" class="form-label"></label>
+                    <select asp-for="Visibility" class="form-select">
+                        <option>Public</option><option>Authenticated</option><option>Private</option><option>SelectedUser</option><option>SelectedRole</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ContentStatus" class="form-label">Status</label>
+                    <select asp-for="ContentStatus" class="form-select">
+                        <option>Draft</option><option>Pending</option><option>Published</option><option>Archived</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="UploadFile" class="form-label">Upload Media (image/video/audio/PDF/document)</label>
+                    <input asp-for="UploadFile" type="file" class="form-control" />
+                    <div class="form-text">Allowed types are validated on the server. Max size is configured on the API.</div>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check">
+                        <input asp-for="AllowDownload" class="form-check-input" />
+                        <label asp-for="AllowDownload" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Create</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div></div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

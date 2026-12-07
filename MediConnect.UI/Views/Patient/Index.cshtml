@@ -1,0 +1,50 @@
+@model List<MediConnect.UI.Models.Patient.PatientProfileVM>
+@{
+    ViewData["Title"] = "Patients";
+}
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Patients</h2>
+        <a class="btn btn-primary btn-sm" asp-action="Create">Create</a>
+    </div>
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-warning">@ViewBag.ErrorMessage</div>
+    }
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="alert alert-info">No patients found (or access denied).</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th>Code</th><th>Name</th><th>Phone</th><th>Email</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.PatientCode</td>
+                        <td>@p.PatientName</td>
+                        <td>@(p.Phone ?? "-")</td>
+                        <td>@(p.Email ?? "-")</td>
+                        <td>@(p.IsActive ? "Active" : "Inactive")</td>
+                        <td class="d-flex gap-1">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@p.PatientId">View</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@p.PatientId">Edit</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

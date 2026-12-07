@@ -1,0 +1,57 @@
+Changed database context to 'master'.
+Changed database context to 'MediConnect_Test_DB'.
+
+(1 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+
+(26 rows affected)
+
+(12 rows affected)
+
+(3 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+
+(1 rows affected)
+
+(26 rows affected)
+
+(12 rows affected)
+TableName         TotalRows  
+----------------- -----------
+Roles                       5
+Permissions                26
+Menus                      12
+ContentCategories           4
+
+(4 rows affected)
+MediConnect_Test_DB database setup completed successfully.
+Create the first Super Admin through the application using secure password hashing.
+Changed database context to 'MediConnect_Test_DB'.
+Metric Total      
+------ -----------
+Tables          35
+
+(1 rows affected)
+Metric      Total      
+----------- -----------
+ForeignKeys          54
+
+(1 rows affected)
+Metric  Total      
+------- -----------
+Indexes          96
+
+(1 rows affected)
+MediConnect_Test_DB Phase 02 improvements applied successfully.

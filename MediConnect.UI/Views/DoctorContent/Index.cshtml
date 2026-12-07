@@ -1,0 +1,94 @@
+@model List<MediConnect.UI.Models.DoctorContent.DoctorContentVM>
+@{
+    ViewData["Title"] = "Doctor Content";
+}
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Doctor Content</h2>
+        @if (ViewBag.CanAddContent == true)
+        {
+            <a class="btn btn-primary btn-sm" asp-action="Create">Add New Content</a>
+        }
+    </div>
+
+    <form method="get" asp-action="Index" class="card mb-3">
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Search</label>
+                <input name="search" class="form-control" value="@ViewBag.Search" placeholder="Title or description" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Content Type</label>
+                <select name="contentType" class="form-select">
+                    <option value="">All</option>
+                    <option value="Article" selected="@(ViewBag.ContentType == "Article")">Article</option>
+                    <option value="Document" selected="@(ViewBag.ContentType == "Document")">Document</option>
+                    <option value="Image" selected="@(ViewBag.ContentType == "Image")">Image</option>
+                    <option value="Audio" selected="@(ViewBag.ContentType == "Audio")">Audio</option>
+                    <option value="Video" selected="@(ViewBag.ContentType == "Video")">Video</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All</option>
+                    <option value="Draft" selected="@(ViewBag.Status == "Draft")">Draft</option>
+                    <option value="Pending" selected="@(ViewBag.Status == "Pending")">Pending</option>
+                    <option value="Published" selected="@(ViewBag.Status == "Published")">Published</option>
+                    <option value="Archived" selected="@(ViewBag.Status == "Archived")">Archived</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                <a class="btn btn-outline-secondary w-100" asp-action="Index">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-warning">@ViewBag.ErrorMessage</div>
+    }
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="alert alert-info">No content found.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr><th>Title</th><th>Type</th><th>Category</th><th>Visibility</th><th>Status</th><th>Created</th><th></th></tr>
+                </thead>
+                <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.Title</td>
+                        <td>@c.ContentType</td>
+                        <td>@(c.CategoryName ?? "-")</td>
+                        <td>@c.Visibility</td>
+                        <td><span class="badge bg-secondary">@c.ContentStatus</span></td>
+                        <td>@c.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td class="d-flex gap-1">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@c.ContentId">View</a>
+                            @if (ViewBag.CanEditContent == true)
+                            {
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@c.ContentId">Edit</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

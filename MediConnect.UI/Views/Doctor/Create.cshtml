@@ -1,0 +1,92 @@
+@model MediConnect.UI.Models.Doctor.DoctorProfileEditVM
+@{
+    ViewData["Title"] = "Create Doctor Profile";
+}
+<div class="container py-4">
+    <h2 class="mb-3">Create Doctor Profile</h2>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Slug" class="form-label"></label>
+                        <input asp-for="Slug" class="form-control" />
+                        <span asp-validation-for="Slug" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Designation" class="form-label"></label>
+                        <input asp-for="Designation" class="form-control" />
+                        <span asp-validation-for="Designation" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PrimarySpecialty" class="form-label"></label>
+                        <input asp-for="PrimarySpecialty" class="form-control" />
+                        <span asp-validation-for="PrimarySpecialty" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="WebsiteUrl" class="form-label"></label>
+                        <input asp-for="WebsiteUrl" class="form-control" />
+                        <span asp-validation-for="WebsiteUrl" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FacebookUrl" class="form-label"></label>
+                        <input asp-for="FacebookUrl" class="form-control" />
+                        <span asp-validation-for="FacebookUrl" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="LinkedInUrl" class="form-label"></label>
+                        <input asp-for="LinkedInUrl" class="form-control" />
+                        <span asp-validation-for="LinkedInUrl" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ProfileImagePath" class="form-label"></label>
+                        <input asp-for="ProfileImagePath" class="form-control" />
+                        <span asp-validation-for="ProfileImagePath" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SignatureImagePath" class="form-label"></label>
+                        <input asp-for="SignatureImagePath" class="form-control" />
+                        <span asp-validation-for="SignatureImagePath" class="text-danger"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Biography" class="form-label"></label>
+                        <textarea asp-for="Biography" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Biography" class="text-danger"></span>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Create</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

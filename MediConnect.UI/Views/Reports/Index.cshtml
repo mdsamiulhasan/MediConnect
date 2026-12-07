@@ -1,0 +1,8 @@
+@{ ViewData["Title"] = "Reports"; }
+<h1>Reports</h1>
+<p>Reports include user, Doctor, patient, appointment, and content totals. The API enforces report view and export permissions.</p>
+<form asp-action="Export" method="get" class="row g-3">
+ <div class="col-md-4"><label for="from" class="form-label">From</label><input id="from" name="from" type="date" class="form-control" /></div>
+ <div class="col-md-4"><label for="to" class="form-label">To</label><input id="to" name="to" type="date" class="form-control" /></div>
+ <div class="col-md-4 d-flex align-items-end"><button class="btn btn-primary">Download CSV</button></div>
+</form>

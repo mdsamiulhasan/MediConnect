@@ -1,0 +1,32 @@
+@model MediConnect.UI.Models.Doctor.DoctorProfileVM
+@{
+    ViewData["Title"] = "My Doctor Profile";
+}
+<div class="container py-4">
+    <h2 class="mb-3">My Doctor Profile</h2>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-warning">@ViewBag.ErrorMessage</div>
+    }
+    else if (Model == null)
+    {
+        <div class="alert alert-info">No doctor profile is linked to your account yet.</div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6"><strong>Name:</strong> @Model.FullName</div>
+                    <div class="col-md-6"><strong>Designation:</strong> @(Model.Designation ?? "-")</div>
+                    <div class="col-md-6"><strong>Specialty:</strong> @(Model.PrimarySpecialty ?? "-")</div>
+                    <div class="col-md-6"><strong>Email:</strong> @(Model.Email ?? "-")</div>
+                    <div class="col-md-6"><strong>Phone:</strong> @(Model.Phone ?? "-")</div>
+                    <div class="col-md-6"><strong>Status:</strong> @(Model.IsActive ? "Active" : "Inactive")</div>
+                    <div class="col-12"><strong>Biography:</strong><div class="text-muted">@(string.IsNullOrWhiteSpace(Model.Biography) ? "-" : Model.Biography)</div></div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
