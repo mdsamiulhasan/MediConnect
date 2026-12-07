@@ -33,7 +33,6 @@ namespace MediConnect.API.Controllers
                     success = true,
                     message = "Database connection successful.",
                     database = connection.Database,
-                    server = connection.DataSource,
                     result
                 });
             }
@@ -43,8 +42,7 @@ namespace MediConnect.API.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new
                 {
                     success = false,
-                    message = "Database connection failed.",
-                    error = ex.Message
+                    message = "Database connection failed. See server logs for diagnostic details."
                 });
             }
         }

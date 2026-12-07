@@ -21,7 +21,16 @@ namespace MediConnect.API.Data
                 throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
             }
 
-            return new SqlConnection(connectionString);
+            // Require TLS and validate the SQL Server certificate. User Secrets
+            // continues to supply the server and authentication settings, but a
+            // TrustServerCertificate override must never disable validation.
+            var options = new SqlConnectionStringBuilder(connectionString)
+            {
+                Encrypt = true,
+                TrustServerCertificate = false
+            };
+
+            return new SqlConnection(options.ConnectionString);
         }
     }
 }
