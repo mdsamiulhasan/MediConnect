@@ -1,10 +1,11 @@
-﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @model MediConnect.UI.Models.HomeIndexVM
 @{
     Layout = null;
     var doctor = Model?.Doctor;
     var photoGallery = Model?.Photos ?? new List<MediConnect.UI.Models.PublicGalleryItemVM>();
     var videoGallery = Model?.Videos ?? new List<MediConnect.UI.Models.PublicGalleryItemVM>();
+    var activeNotices = Model?.Notices ?? new List<MediConnect.UI.Models.NoticeBoard.NoticeBoardVM>();
     var doctorName = string.IsNullOrWhiteSpace(doctor?.FullName) ? "DR. MD. RASHEDUL ISLAM" : doctor!.FullName;
     var designation = string.IsNullOrWhiteSpace(doctor?.Designation) ? "Assistant Professor â€” Department of Spine & Orthopaedic Surgery" : doctor!.Designation!;
     var specialty = string.IsNullOrWhiteSpace(doctor?.PrimarySpecialty) ? "Spine & Orthopaedic Surgery" : doctor!.PrimarySpecialty!;
@@ -2034,6 +2035,167 @@
                     background: linear-gradient(to top, rgba(17, 40, 60, .62), transparent 55%);
                 }
             }
+            /* Notice Board Marquee */
+            .notice-marquee-bar {
+                position: relative;
+                z-index: 1020;
+                background: var(--surface-bg, #ffffff);
+                border-bottom: 1px solid var(--border-color, #e2e8f0);
+                color: var(--text-primary, #1e293b);
+                box-shadow: 0 2px 10px rgba(15, 23, 42, .04);
+            }
+
+            .notice-marquee-inner {
+                display: flex;
+                align-items: center;
+                gap: .85rem;
+                min-height: 46px;
+                padding: .35rem 0;
+            }
+
+            .notice-marquee-label {
+                flex: 0 0 auto;
+                display: inline-flex;
+                align-items: center;
+                gap: .4rem;
+                background: var(--primary-color, #2563EB);
+                color: #fff;
+                font-size: .78rem;
+                font-weight: 700;
+                letter-spacing: .04em;
+                text-transform: uppercase;
+                padding: .3rem .75rem;
+                border-radius: 999px;
+                white-space: nowrap;
+            }
+
+            .notice-marquee-viewport {
+                flex: 1 1 auto;
+                min-width: 0;
+                overflow: hidden;
+                position: relative;
+                mask-image: linear-gradient(to right, transparent 0%, #000 24px, #000 calc(100% - 24px), transparent 100%);
+                -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 24px, #000 calc(100% - 24px), transparent 100%);
+            }
+
+            .notice-marquee-track {
+                display: inline-flex;
+                align-items: center;
+                width: max-content;
+                animation: noticeMarqueeScroll var(--notice-duration, 14s) linear infinite;
+                will-change: transform;
+            }
+
+            .notice-marquee-viewport:hover .notice-marquee-track,
+            .notice-marquee-viewport:focus-within .notice-marquee-track {
+                animation-play-state: paused;
+            }
+
+            .notice-marquee-group {
+                display: inline-flex;
+                align-items: center;
+            }
+
+            .notice-marquee-item {
+                display: inline-flex;
+                align-items: center;
+                gap: .45rem;
+                padding: .2rem .9rem;
+                border: 0;
+                background: transparent;
+                color: var(--text-primary, #1e293b);
+                font-size: .9rem;
+                font-weight: 600;
+                white-space: nowrap;
+                cursor: pointer;
+                transition: color .15s ease;
+            }
+
+            .notice-marquee-item:hover,
+            .notice-marquee-item:focus-visible {
+                color: var(--primary-color, #2563EB);
+                outline: none;
+            }
+
+            .notice-marquee-sep {
+                color: var(--primary-color, #2563EB);
+                opacity: .5;
+                font-size: .85rem;
+                user-select: none;
+            }
+
+            .notice-marquee-badge {
+                font-size: .68rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: .04em;
+                padding: .14rem .45rem;
+                border-radius: 999px;
+                line-height: 1.25;
+            }
+
+            .notice-marquee-badge.urgent {
+                background: rgba(220, 38, 38, .12);
+                color: #dc2626;
+                border: 1px solid rgba(220, 38, 38, .25);
+            }
+
+            .notice-marquee-badge.high {
+                background: rgba(217, 119, 6, .12);
+                color: #b45309;
+                border: 1px solid rgba(217, 119, 6, .25);
+            }
+
+            html[data-theme="dark"] .notice-marquee-badge.urgent {
+                color: #f87171;
+                background: rgba(248, 113, 113, .14);
+                border-color: rgba(248, 113, 113, .3);
+            }
+
+            html[data-theme="dark"] .notice-marquee-badge.high {
+                color: #fbbf24;
+                background: rgba(251, 191, 36, .14);
+                border-color: rgba(251, 191, 36, .3);
+            }
+
+            html[data-theme="dark"] .notice-marquee-bar {
+                background: #111c2e;
+                border-bottom-color: var(--border-color);
+            }
+
+            html[data-theme="dark"] #noticeDetailModal .modal-content {
+                background: var(--surface-bg);
+                color: var(--text-primary);
+                border: 1px solid var(--border-color);
+            }
+
+            html[data-theme="dark"] #noticeDetailModal .modal-header,
+            html[data-theme="dark"] #noticeDetailModal .modal-footer {
+                border-color: var(--border-color);
+            }
+
+            html[data-theme="dark"] #noticeDetailModal .btn-close {
+                filter: invert(1) grayscale(100%);
+            }
+
+            @@keyframes noticeMarqueeScroll {
+                0% { transform: translateX(0); }
+                100% { transform: translateX(-50%); }
+            }
+
+            @@media (prefers-reduced-motion: reduce) {
+                .notice-marquee-viewport {
+                    overflow-x: auto;
+                    mask-image: none;
+                    -webkit-mask-image: none;
+                }
+                .notice-marquee-track {
+                    animation: none;
+                }
+                .notice-marquee-group[aria-hidden="true"] {
+                    display: none;
+                }
+            }
     </style>
 </head>
 <body>
@@ -2099,6 +2261,62 @@
             </div>
         </nav>
     </header>
+
+    @if (activeNotices.Count > 0)
+    {
+        var marqueeSeconds = Math.Clamp(activeNotices.Sum(n => Math.Max(n.Title?.Length ?? 0, 20)) / 6, 12, 50);
+        <div class="notice-marquee-bar" role="region" aria-label="Active notices">
+            <div class="container">
+                <div class="notice-marquee-inner">
+                    <span class="notice-marquee-label">
+                        <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
+                        <span>Notice</span>
+                    </span>
+                    <div class="notice-marquee-viewport" style="--notice-duration: @(marqueeSeconds)s;">
+                        <div class="notice-marquee-track">
+                            @for (var copy = 0; copy < 2; copy++)
+                            {
+                                <div class="notice-marquee-group" aria-hidden="@(copy == 1 ? "true" : "false")">
+                                    @foreach (var notice in activeNotices)
+                                    {
+                                        var windowText = (notice.PublishFromUtc == null && notice.PublishToUtc == null)
+                                            ? "Active"
+                                            : $"{notice.PublishFromUtc?.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt") ?? "Now"} - {notice.PublishToUtc?.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt") ?? "No expiry"}";
+                                        <button type="button"
+                                                class="notice-marquee-item"
+                                                tabindex="@(copy == 1 ? "-1" : "0")"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#noticeDetailModal"
+                                                data-notice-title="@notice.Title"
+                                                data-notice-content="@notice.Content"
+                                                data-notice-category="@(notice.Category ?? "")"
+                                                data-notice-priority="@notice.PriorityLabel"
+                                                data-notice-pinned="@(notice.IsPinned ? "1" : "0")"
+                                                data-notice-window="@windowText">
+                                            @if (notice.IsPinned)
+                                            {
+                                                <i class="bi bi-pin-angle-fill text-primary" aria-hidden="true"></i>
+                                            }
+                                            @if (notice.Priority == 2)
+                                            {
+                                                <span class="notice-marquee-badge urgent">Urgent</span>
+                                            }
+                                            else if (notice.Priority == 1)
+                                            {
+                                                <span class="notice-marquee-badge high">High</span>
+                                            }
+                                            <span>@notice.Title</span>
+                                        </button>
+                                        <span class="notice-marquee-sep" aria-hidden="true">&bull;</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 
     <!-- Hero -->
     <section class="hero" id="home">
@@ -2935,6 +3153,63 @@
                 }
             })();
     </script>
+    @if (activeNotices.Count > 0)
+    {
+        <div class="modal fade" id="noticeDetailModal" tabindex="-1" aria-labelledby="noticeDetailModalTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header">
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1" id="noticeDetailBadges"></div>
+                            <h5 class="modal-title fw-bold mb-0" id="noticeDetailModalTitle">Notice</h5>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="noticeDetailContent" style="white-space: pre-wrap;"></div>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <small class="text-muted" id="noticeDetailWindow"></small>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            (function () {
+                var modal = document.getElementById('noticeDetailModal');
+                if (!modal) return;
+                modal.addEventListener('show.bs.modal', function (event) {
+                    var trigger = event.relatedTarget;
+                    if (!trigger) return;
+                    var title = trigger.getAttribute('data-notice-title') || 'Notice';
+                    var content = trigger.getAttribute('data-notice-content') || '';
+                    var category = trigger.getAttribute('data-notice-category') || '';
+                    var priority = trigger.getAttribute('data-notice-priority') || 'Normal';
+                    var isPinned = trigger.getAttribute('data-notice-pinned') === '1';
+                    var windowText = trigger.getAttribute('data-notice-window') || '';
+
+                    document.getElementById('noticeDetailModalTitle').textContent = title;
+                    document.getElementById('noticeDetailContent').textContent = content;
+                    document.getElementById('noticeDetailWindow').textContent = windowText;
+
+                    var badges = document.getElementById('noticeDetailBadges');
+                    badges.innerHTML = '';
+                    function addBadge(text, cls) {
+                        var span = document.createElement('span');
+                        span.className = 'badge ' + cls;
+                        span.textContent = text;
+                        badges.appendChild(span);
+                    }
+                    if (isPinned) addBadge('Pinned', 'bg-primary-subtle text-primary border border-primary-subtle');
+                    if (priority === 'Urgent') addBadge('Urgent', 'bg-danger-subtle text-danger border border-danger-subtle');
+                    else if (priority === 'High') addBadge('High', 'bg-warning-subtle text-warning-emphasis border border-warning-subtle');
+                    else addBadge('Normal', 'bg-secondary-subtle text-secondary border border-secondary-subtle');
+                    if (category) addBadge(category, 'bg-light text-dark border');
+                });
+            })();
+        </script>
+    }
 </body>
 </html>
 

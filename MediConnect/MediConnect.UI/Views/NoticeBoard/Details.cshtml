@@ -1,0 +1,104 @@
+@model MediConnect.UI.Models.NoticeBoard.NoticeBoardVM
+@using MediConnect.UI.Models
+@{
+    ViewData["Title"] = Model.Title;
+    var perms = ViewBag.Permissions as UserMenuVM;
+    var canEdit = perms?.CanEdit == true;
+    var canDelete = perms?.CanDelete == true;
+    var priorityBadge = Model.Priority switch
+    {
+        2 => "bg-danger-subtle text-danger border border-danger-subtle",
+        1 => "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+        _ => "bg-secondary-subtle text-secondary border border-secondary-subtle"
+    };
+    var statusBadge = Model.StatusLabel switch
+    {
+        "Active" => "bg-success-subtle text-success border border-success-subtle",
+        "Scheduled" => "bg-info-subtle text-info-emphasis border border-info-subtle",
+        "Expired" => "bg-dark-subtle text-body-secondary border",
+        _ => "bg-secondary-subtle text-secondary border border-secondary-subtle"
+    };
+}
+
+<div class="container-fluid py-4" style="max-width: 1000px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                @if (Model.IsPinned)
+                {
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i class="bi bi-pin-angle-fill me-1"></i>Pinned</span>
+                }
+                <span class="badge @statusBadge">@Model.StatusLabel</span>
+                <span class="badge @priorityBadge">@Model.PriorityLabel Priority</span>
+                @if (!string.IsNullOrWhiteSpace(Model.Category))
+                {
+                    <span class="badge bg-light text-dark border">@Model.Category</span>
+                }
+            </div>
+            <h1 class="h3 mb-0 fw-semibold">@Model.Title</h1>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+            @if (canEdit)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.NoticeBoardId" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+                <form asp-action="TogglePin" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@Model.NoticeBoardId" />
+                    <input type="hidden" name="isPinned" value="@(!Model.IsPinned ? "true" : "false")" />
+                    <input type="hidden" name="returnTo" value="Details" />
+                    <button type="submit" class="btn btn-outline-secondary">
+                        <i class="bi @(Model.IsPinned ? "bi-pin-angle-fill" : "bi-pin-angle") me-1"></i>@(Model.IsPinned ? "Unpin" : "Pin")
+                    </button>
+                </form>
+                <form asp-action="TogglePublish" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@Model.NoticeBoardId" />
+                    <input type="hidden" name="isPublished" value="@(!Model.IsPublished ? "true" : "false")" />
+                    <input type="hidden" name="returnTo" value="Details" />
+                    <button type="submit" class="btn @(Model.IsPublished ? "btn-outline-warning" : "btn-success")">
+                        <i class="bi @(Model.IsPublished ? "bi-eye-slash" : "bi-send") me-1"></i>@(Model.IsPublished ? "Unpublish" : "Publish")
+                    </button>
+                </form>
+            }
+            @if (canDelete)
+            {
+                <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this notice?');">
+                    <input type="hidden" name="id" value="@Model.NoticeBoardId" />
+                    <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success shadow-sm border-0">@TempData["SuccessMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger shadow-sm border-0">@TempData["ErrorMessage"]</div> }
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body p-4">
+            <div style="white-space: pre-wrap;">@Model.Content</div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <div class="row g-3 small text-muted">
+                <div class="col-md-3">
+                    <div class="fw-semibold text-body">Publish From</div>
+                    <div>@(Model.PublishFromUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "Immediately")</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="fw-semibold text-body">Publish Until</div>
+                    <div>@(Model.PublishToUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "No expiry")</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="fw-semibold text-body">Created</div>
+                    <div>@Model.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm") by @Model.CreatedBy</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="fw-semibold text-body">Last Updated</div>
+                    <div>@(Model.UpdatedAtUtc.HasValue ? $"{Model.UpdatedAtUtc.Value.ToLocalTime():yyyy-MM-dd HH:mm} by {Model.UpdatedBy ?? "-"}" : "-")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

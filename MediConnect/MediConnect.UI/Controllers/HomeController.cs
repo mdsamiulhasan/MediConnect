@@ -9,12 +9,14 @@ public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
     private readonly PublicDoctorApiClient _doctors;
+    private readonly NoticeBoardApiClient _notices;
     private readonly IConfiguration _configuration;
 
-    public HomeController(ILogger<HomeController> logger, PublicDoctorApiClient doctors, IConfiguration configuration)
+    public HomeController(ILogger<HomeController> logger, PublicDoctorApiClient doctors, NoticeBoardApiClient notices, IConfiguration configuration)
     {
         _logger = logger;
         _doctors = doctors;
+        _notices = notices;
         _configuration = configuration;
     }
 
@@ -59,6 +61,15 @@ public class HomeController : Controller
         catch
         {
             vm.Blogs = new List<MediConnect.UI.Models.Blog.BlogPostVM>();
+        }
+
+        try
+        {
+            vm.Notices = await _notices.GetActivePublicAsync(HttpContext.RequestAborted);
+        }
+        catch
+        {
+            vm.Notices = new List<MediConnect.UI.Models.NoticeBoard.NoticeBoardVM>();
         }
 
         return View(vm);

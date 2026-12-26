@@ -8,6 +8,7 @@ public sealed class HomeIndexVM
     public List<PublicGalleryItemVM> Photos { get; set; } = new();
     public List<PublicGalleryItemVM> Videos { get; set; } = new();
     public List<MediConnect.UI.Models.Blog.BlogPostVM> Blogs { get; set; } = new();
+    public List<MediConnect.UI.Models.NoticeBoard.NoticeBoardVM> Notices { get; set; } = new();
 }
 
 public sealed class PublicGalleryResponseVM

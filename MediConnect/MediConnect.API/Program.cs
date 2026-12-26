@@ -146,6 +146,7 @@ builder.Services.AddScoped<MediConnect.API.Repositories.Content.DoctorContentRep
 builder.Services.AddScoped<MediConnect.API.Repositories.Content.ContentAccessRepository>();
 builder.Services.AddScoped<MediConnect.API.Repositories.Content.WebsiteSettingRepository>();
 builder.Services.AddScoped<MediConnect.API.Services.Content.WebsiteSettingService>();
+builder.Services.AddScoped<MediConnect.API.Repositories.NoticeBoard.NoticeBoardRepository>();
 builder.Services.AddScoped<MediConnect.API.Services.Content.FileMagicValidator>();
 builder.Services.AddScoped<MediConnect.API.Repositories.Blog.BlogRepository>();
 builder.Services.AddScoped<MediConnect.API.Services.Blog.BlogService>();

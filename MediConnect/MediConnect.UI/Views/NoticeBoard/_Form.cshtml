@@ -1,0 +1,67 @@
+@model MediConnect.UI.Models.NoticeBoard.SaveNoticeBoardVM
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 shadow-sm mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="Title" class="form-label fw-medium">Title <span class="text-danger">*</span></label>
+        <input asp-for="Title" class="form-control" maxlength="200" placeholder="Enter notice headline..." />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Category" class="form-label fw-medium">Category</label>
+        <input asp-for="Category" class="form-control" maxlength="50" list="noticeCategoryOptions" placeholder="e.g., General, Urgent, Policy" />
+        <datalist id="noticeCategoryOptions">
+            <option value="General"></option>
+            <option value="Announcement"></option>
+            <option value="Policy"></option>
+            <option value="Maintenance"></option>
+            <option value="Urgent"></option>
+        </datalist>
+        <span asp-validation-for="Category" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Priority" class="form-label fw-medium">Priority</label>
+        <select asp-for="Priority" class="form-select">
+            <option value="0">Normal</option>
+            <option value="1">High</option>
+            <option value="2">Urgent</option>
+        </select>
+        <span asp-validation-for="Priority" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Content" class="form-label fw-medium">Content <span class="text-danger">*</span></label>
+        <textarea asp-for="Content" class="form-control" rows="6" placeholder="Write the notice details..."></textarea>
+        <span asp-validation-for="Content" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="PublishFromLocal" class="form-label fw-medium"></label>
+        <input asp-for="PublishFromLocal" type="datetime-local" class="form-control" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+        <div class="form-text">Leave blank to show immediately when published.</div>
+        <span asp-validation-for="PublishFromLocal" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="PublishToLocal" class="form-label fw-medium"></label>
+        <input asp-for="PublishToLocal" type="datetime-local" class="form-control" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+        <div class="form-text">Leave blank for no expiry date.</div>
+        <span asp-validation-for="PublishToLocal" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <div class="d-flex flex-wrap gap-4 pt-1">
+            <div class="form-check form-switch">
+                <input asp-for="IsPublished" class="form-check-input" />
+                <label asp-for="IsPublished" class="form-check-label">Published</label>
+            </div>
+            <div class="form-check form-switch">
+                <input asp-for="IsPinned" class="form-check-input" />
+                <label asp-for="IsPinned" class="form-check-label">Pin to top</label>
+            </div>
+        </div>
+    </div>
+</div>

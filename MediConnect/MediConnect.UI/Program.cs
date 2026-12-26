@@ -142,6 +142,12 @@ builder.Services.AddHttpClient<ContactMessageApiClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(15);
 });
 
+builder.Services.AddHttpClient<NoticeBoardApiClient>(client =>
+{
+    client.BaseAddress = apiBaseUri;
+    client.Timeout = TimeSpan.FromSeconds(20);
+});
+
 builder.Services.AddScoped<UserSessionService>();
 
 var app = builder.Build();
