@@ -16,7 +16,9 @@
     <style>
         @@page {
             size: A4 landscape;
-            margin: 10mm;
+            /* Keep browser print headers/footers (which print the page URL) out of the report.
+               Page spacing is applied to body in print media instead. */
+            margin: 0;
         }
 
         * {
@@ -140,7 +142,7 @@
 
         @@media print {
             body {
-                padding: 0;
+                padding: 10mm;
             }
 
             .no-print {
