@@ -1,0 +1,46 @@
+﻿@model MediConnect.UI.Models.DoctorContent.DoctorContentVM
+@{
+    ViewData["Title"] = "Video Details";
+    var file = Model.Files?.FirstOrDefault(f => f.IsPrimary) ?? Model.Files?.FirstOrDefault();
+    var fileUrl = file == null ? null : $"/DoctorContent/File?id={Model.ContentId}&fileId={file.FileId}";
+}
+<div class="container-fluid py-4" style="max-width:1100px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div><h1 class="h3 mb-1 fw-semibold">@Model.Title</h1><p class="text-muted mb-0">Video details and publish status.</p></div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+      <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.ContentId">Edit</a>
+      @if (Model.ContentStatus == "Published") { <form asp-action="Unpublish" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.ContentId" /><input type="hidden" name="rowVersion" value="@Model.RowVersion" /><button class="btn btn-outline-warning" type="submit">Unpublish</button></form> }
+      else { <form asp-action="Publish" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.ContentId" /><input type="hidden" name="rowVersion" value="@Model.RowVersion" /><button class="btn btn-success" type="submit">Publish</button></form> }
+      <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this video?');">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.ContentId" /><input type="hidden" name="rowVersion" value="@Model.RowVersion" /><button class="btn btn-outline-danger" type="submit">Delete</button></form>
+    </div>
+  </div>
+  @if (TempData["SuccessMessage"] != null){<div class="alert alert-success shadow-sm border-0">@TempData["SuccessMessage"]</div>}
+  @if (TempData["ErrorMessage"] != null){<div class="alert alert-danger shadow-sm border-0">@TempData["ErrorMessage"]</div>}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        @if (!string.IsNullOrWhiteSpace(Model.ExternalVideoUrl)) {
+          <div class="ratio ratio-16x9 mb-3"><iframe src="@Model.ExternalVideoUrl" title="@Model.Title" allowfullscreen></iframe></div>
+        } else if (fileUrl != null) {
+          <video class="w-100 rounded mb-3" style="max-height:520px;background:#000;" controls preload="metadata" src="@fileUrl"></video>
+        } else {
+          <div class="alert alert-light border">No video file/URL found.</div>
+        }
+        @if(!string.IsNullOrWhiteSpace(Model.Description)){<h2 class="h6">Description</h2><div style="white-space:pre-wrap">@Model.Description</div>}
+      </div></div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        <h2 class="h6">Info</h2>
+        <dl class="row mb-0 small">
+          <dt class="col-5 text-muted">Status</dt><dd class="col-7">@Model.ContentStatus</dd>
+          <dt class="col-5 text-muted">Visibility</dt><dd class="col-7">@Model.Visibility</dd>
+          <dt class="col-5 text-muted">Category</dt><dd class="col-7">@(Model.CategoryName ?? "-")</dd>
+          <dt class="col-5 text-muted">Order</dt><dd class="col-7">@Model.SortOrder</dd>
+          <dt class="col-5 text-muted">Created</dt><dd class="col-7">@Model.CreatedAt.ToString("yyyy-MM-dd")</dd>
+        </dl>
+      </div></div>
+    </div>
+  </div>
+</div>

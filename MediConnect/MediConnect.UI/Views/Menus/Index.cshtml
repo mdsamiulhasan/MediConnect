@@ -1,0 +1,44 @@
+@model List<MediConnect.UI.Models.Menu.MenuVM>
+@{ ViewData["Title"] = "Menus"; }
+<div class="container-fluid py-4" style="max-width: 1500px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-semibold">Menus</h1>
+            <p class="text-muted mb-0">Application navigation menus and visibility settings.</p>
+        </div>
+    </div>
+
+    @if (ViewBag.ErrorMessage != null) { <div class="alert alert-warning shadow-sm border-0">@ViewBag.ErrorMessage</div> }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            @if (Model.Count == 0)
+            {
+                <div class="p-5 text-center"><i class="bi bi-list-ul display-6 text-muted"></i><h2 class="h6 mt-3 mb-1">No menus found</h2><p class="text-muted mb-0">No menus to display.</p></div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light"><tr><th class="ps-4">ID</th><th>Name</th><th>Code</th><th>URL</th><th>Parent</th><th>Sort</th><th>Visible</th><th class="pe-4">Status</th></tr></thead>
+                        <tbody>
+                        @foreach (var m in Model.OrderBy(x => x.SortOrder).ThenBy(x => x.MenuId))
+                        {
+                            <tr>
+                                <td class="ps-4">@m.MenuId</td>
+                                <td class="fw-medium">@m.MenuName</td>
+                                <td><code>@m.MenuCode</code></td>
+                                <td>@(m.MenuUrl ?? "-")</td>
+                                <td>@(m.ParentMenuId?.ToString() ?? "-")</td>
+                                <td>@m.SortOrder</td>
+                                <td>@(m.IsVisible ? "Yes" : "No")</td>
+                                <td class="pe-4">@if (m.IsActive) { <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span> } else { <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Inactive</span> }</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

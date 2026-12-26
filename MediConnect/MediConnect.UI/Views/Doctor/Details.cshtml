@@ -1,0 +1,56 @@
+@model MediConnect.UI.Models.Doctor.DoctorProfileVM
+@{
+    ViewData["Title"] = "Doctor Details";
+}
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+        <h2 class="mb-0">Doctor Details</h2>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-secondary btn-sm" asp-action="Index">Back</a>
+            @if (Model != null)
+            {
+                <a class="btn btn-primary btn-sm" asp-action="Edit" asp-route-id="@Model.DoctorId">Edit</a>
+            }
+        </div>
+    </div>
+
+    @if (Model == null)
+    {
+        <div class="alert alert-warning">Doctor profile not found.</div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title">@Model.FullName</h4>
+                <p class="text-muted mb-2">@(Model.Designation ?? "-")</p>
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Specialty</dt><dd class="col-sm-9">@(Model.PrimarySpecialty ?? "-")</dd>
+                    <dt class="col-sm-3">Email</dt><dd class="col-sm-9">@(Model.Email ?? "-")</dd>
+                    <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">@(Model.Phone ?? "-")</dd>
+                    <dt class="col-sm-3">Website</dt><dd class="col-sm-9">@(Model.WebsiteUrl ?? "-")</dd>
+                    <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@(Model.IsActive ? "Active" : "Inactive")</dd>
+                    <dt class="col-sm-3">Biography</dt><dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Biography) ? "-" : Model.Biography)</dd>
+                </dl>
+                <hr />
+                <form asp-action="SetStatus" method="post" class="d-flex align-items-center gap-2 flex-wrap">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.DoctorId" />
+                    <input type="hidden" name="isActive" value="@(Model.IsActive ? "false" : "true")" />
+                    <button type="submit" class="btn btn-sm @(Model.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                        @(Model.IsActive ? "Deactivate" : "Activate")
+                    </button>
+                    <span class="text-muted small">Status change is enforced by API (Super Admin only).</span>
+                </form>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,14 @@
+@model MediConnect.UI.Models.Role.RoleEditVM
+@{ ViewData["Title"] = "Edit Role"; }
+<div class="container py-4" style="max-width:700px;">
+    <h2>Edit Role</h2>
+    <form asp-action="Edit" asp-route-id="@Model.RoleId" method="post" class="card card-body">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3"><label asp-for="RoleName" class="form-label"></label><input asp-for="RoleName" class="form-control" /><span asp-validation-for="RoleName" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3"></textarea></div>
+        <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div>
+        <div class="d-flex gap-2 flex-wrap"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-outline-secondary" asp-action="Index">Cancel</a></div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,37 @@
+﻿@model List<MediConnect.UI.Models.PublicGalleryItemVM>
+@{
+    ViewData["Title"] = "Video Gallery";
+    var apiBase = (ViewBag.ApiBase as string) ?? "";
+    string VideoUrl(MediConnect.UI.Models.PublicGalleryItemVM item){
+        var f = item.Files?.FirstOrDefault(x=>x.IsPrimary) ?? item.Files?.FirstOrDefault();
+        if (f != null) return apiBase + $"/api/doctor-contents/{item.ContentId}/files/{f.FileId}";
+        return "";
+    }
+}
+<div class="container py-5" style="max-width:1280px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div><span class="text-primary fw-semibold small text-uppercase">Video Gallery</span><h1 class="display-6 fw-semibold mb-1">Videos</h1><p class="text-muted mb-0">Health videos and clinic updates.</p></div>
+  </div>
+  @if(Model==null || Model.Count==0){<div class="alert alert-light border">No published videos yet.</div>}
+  else{
+    <div class="row g-4">
+      @foreach(var item in Model){
+        var src = VideoUrl(item);
+        <div class="col-md-6 col-lg-4">
+          <div class="card border-0 shadow-sm h-100 overflow-hidden">
+            @if(!string.IsNullOrWhiteSpace(src)){
+              <video class="w-100" style="height:240px;background:#000;" controls preload="metadata" src="@src"></video>
+            } else {
+              <div class="d-flex align-items-center justify-content-center bg-light text-muted flex-wrap" style="height:240px;">Video unavailable</div>
+            }
+            <div class="card-body">
+              <h2 class="h6 mb-1">@item.Title</h2>
+              @if(!string.IsNullOrWhiteSpace(item.Description)){<p class="text-muted small mb-0">@item.Description</p>}
+              <div class="mt-2"><a class="small" href="/public/content/@item.ContentId">Open details</a></div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

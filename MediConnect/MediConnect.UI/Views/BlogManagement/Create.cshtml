@@ -1,0 +1,48 @@
+﻿@model MediConnect.UI.Models.DoctorContent.DoctorContentEditVM
+@using MediConnect.UI.Models.Blog
+@{
+    ViewData["Title"] = "Create Blog Article";
+    var blogCategories = ViewBag.BlogCategories as List<BlogCategoryVM> ?? new();
+}
+<div class="container-fluid py-4" style="max-width:1100px;">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+    <div><h1 class="h3 mb-1 fw-semibold">Create Blog Article</h1><p class="text-muted mb-0">Create a blog post (saved as Article content and synced to public Blog).</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+  </div>
+  <div class="card border-0 shadow-sm"><div class="card-body p-4">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+      @Html.AntiForgeryToken()
+      <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+      <input type="hidden" asp-for="ContentType" value="Article" />
+      <div class="row g-3">
+        @if (ViewBag.Doctors != null)
+        {
+          <div class="col-md-4">
+            <label asp-for="DoctorId" class="form-label fw-medium">Doctor <span class="text-danger">*</span></label>
+            <select asp-for="DoctorId" class="form-select">
+              <option value="">-- Select Doctor --</option>
+              @foreach (var doc in (ViewBag.Doctors as List<MediConnect.UI.Models.Doctor.DoctorProfileVM> ?? new()))
+              {
+                <option value="@doc.DoctorId">@doc.FullName</option>
+              }
+            </select>
+            <span asp-validation-for="DoctorId" class="text-danger small"></span>
+          </div>
+        }
+        <div class="col-md-8"><label asp-for="Title" class="form-label fw-medium">Title <span class="text-danger">*</span></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="BlogCategoryId" class="form-label fw-medium">Blog Category</label>
+          <select asp-for="BlogCategoryId" class="form-select"><option value="">-- Select --</option>@foreach(var c in blogCategories){<option value="@c.BlogCategoryId">@c.CategoryName</option>}</select></div>
+        <div class="col-12"><label asp-for="Summary" class="form-label fw-medium">Summary</label><textarea asp-for="Summary" class="form-control" rows="2" placeholder="Short summary for listing/SEO"></textarea></div>
+        <div class="col-12"><label asp-for="Description" class="form-label fw-medium">Content / Body <span class="text-danger">*</span></label><textarea asp-for="Description" class="form-control" rows="12" placeholder="Write the full article content..."></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+        <div class="col-md-6"><label asp-for="SeoTitle" class="form-label fw-medium">SEO Title</label><input asp-for="SeoTitle" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="FeaturedImageAltText" class="form-label fw-medium">Featured Image Alt Text</label><input asp-for="FeaturedImageAltText" class="form-control" /></div>
+        <div class="col-12"><label asp-for="SeoDescription" class="form-label fw-medium">SEO Description</label><textarea asp-for="SeoDescription" class="form-control" rows="2"></textarea></div>
+        <div class="col-md-6"><label asp-for="UploadFile" class="form-label fw-medium">Featured Image</label><input asp-for="UploadFile" type="file" class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp" /><div class="form-text">Optional. Used as blog featured image.</div></div>
+        <div class="col-md-3"><label asp-for="Visibility" class="form-label fw-medium">Visibility</label><select asp-for="Visibility" class="form-select"><option value="Public">Public</option><option value="Internal">Internal</option><option value="Restricted">Restricted</option></select></div>
+        <div class="col-md-3"><label asp-for="ContentStatus" class="form-label fw-medium">Status</label><select asp-for="ContentStatus" class="form-select"><option value="Published">Published (visible on Home)</option><option value="Draft">Draft (hidden from Home)</option></select></div>
+      </div>
+      <div class="mt-4 d-flex gap-2 flex-wrap"><button type="submit" class="btn btn-primary">Save Article</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+    </form>
+  </div></div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

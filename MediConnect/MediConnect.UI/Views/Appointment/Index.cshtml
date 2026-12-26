@@ -1,0 +1,323 @@
+﻿@model List<MediConnect.UI.Models.Appointment.AppointmentVM>
+@{
+    ViewData["Title"] = "Appointments";
+
+    var filter = (ViewBag.Filter as string) ?? "today";
+    var filterLabel = (ViewBag.FilterLabel as string) ?? "Today";
+    var search = (ViewBag.Search as string) ?? string.Empty;
+    var fromDate = (ViewBag.FromDate as string) ?? string.Empty;
+    var toDate = (ViewBag.ToDate as string) ?? string.Empty;
+    var sortBy = (ViewBag.SortBy as string) ?? "date";
+    var sortDir = (ViewBag.SortDir as string) ?? "desc";
+    var page = ViewBag.Page is int pageValue ? pageValue : 1;
+    var pageSize = ViewBag.PageSize is int pageSizeValue ? pageSizeValue : 10;
+    var totalCount = ViewBag.TotalCount is int totalCountValue ? totalCountValue : (Model?.Count ?? 0);
+    var totalPages = ViewBag.TotalPages is int totalPagesValue ? Math.Max(1, totalPagesValue) : 1;
+    var startRecord = ViewBag.StartRecord is int startValue ? startValue : 0;
+    var endRecord = ViewBag.EndRecord is int endValue ? endValue : 0;
+    var isToday = filter == "today";
+    var showAll = filter == "all";
+    var hasAppointments = totalCount > 0;
+    var exportDisabledClass = hasAppointments ? string.Empty : "disabled";
+    var exportAriaDisabled = hasAppointments ? "false" : "true";
+    var exportTabIndex = hasAppointments ? "0" : "-1";
+
+    var pageSizeOptions = ((ViewBag.PageSizeOptions as int[]) ?? new[] { 10, 25, 50, 100 }).ToList();
+    if (!pageSizeOptions.Contains(pageSize)) { pageSizeOptions.Add(pageSize); pageSizeOptions.Sort(); }
+
+    var pageWindowStart = Math.Max(1, page - 2);
+    var pageWindowEnd = Math.Min(totalPages, pageWindowStart + 4);
+    pageWindowStart = Math.Max(1, pageWindowEnd - 4);
+
+    string BuildUrl(string mode, string? fd, string? td, string? s, string? sb, string? sd, int? pg, int? ps)
+    {
+        var rv = new Microsoft.AspNetCore.Routing.RouteValueDictionary();
+        rv["filter"] = mode;
+        if (mode == "custom")
+        {
+            if (!string.IsNullOrWhiteSpace(fd)) rv["fromDate"] = fd;
+            if (!string.IsNullOrWhiteSpace(td)) rv["toDate"] = td;
+        }
+        if (!string.IsNullOrWhiteSpace(s)) rv["search"] = s;
+        if (!string.IsNullOrWhiteSpace(sb)) rv["sortBy"] = sb;
+        if (!string.IsNullOrWhiteSpace(sd)) rv["sortDir"] = sd;
+        if (pg.HasValue) rv["page"] = pg.Value;
+        if (ps.HasValue) rv["pageSize"] = ps.Value;
+        return Url.Action("Index", "Appointment", rv) ?? "/Appointment/Index";
+    }
+
+    Microsoft.AspNetCore.Routing.RouteValueDictionary BuildScopeRoute()
+    {
+        var rv = new Microsoft.AspNetCore.Routing.RouteValueDictionary();
+        rv["filter"] = filter;
+        if (filter == "custom")
+        {
+            if (!string.IsNullOrWhiteSpace(fromDate)) rv["fromDate"] = fromDate;
+            if (!string.IsNullOrWhiteSpace(toDate)) rv["toDate"] = toDate;
+        }
+        if (!string.IsNullOrWhiteSpace(search)) rv["search"] = search;
+        if (!string.IsNullOrWhiteSpace(sortBy)) rv["sortBy"] = sortBy;
+        if (!string.IsNullOrWhiteSpace(sortDir)) rv["sortDir"] = sortDir;
+        return rv;
+    }
+
+    string FilterButtonClass(string mode) =>
+        filter == mode ? "btn btn-sm btn-primary active" : "btn btn-sm btn-outline-primary";
+
+    string NextSortDir(string column) =>
+        sortBy == column && sortDir == "asc" ? "desc" : "asc";
+
+    string SortUrl(string column) =>
+        BuildUrl(filter, fromDate, toDate, search, column, NextSortDir(column), null, pageSize);
+
+    string SortIcon(string column) =>
+        sortBy == column
+            ? (sortDir == "asc" ? "bi-caret-up-fill" : "bi-caret-down-fill")
+            : "bi-arrow-down-up";
+
+    string AriaSort(string column) =>
+        sortBy == column ? (sortDir == "asc" ? "ascending" : "descending") : "none";
+
+    var scopeRoute = BuildScopeRoute();
+    var excelUrl = Url.Action("ExportExcel", "Appointment", scopeRoute) ?? "#";
+    var pdfUrl = Url.Action("ExportPdf", "Appointment", scopeRoute) ?? "#";
+    var printRoute = BuildScopeRoute();
+    printRoute["autoprint"] = "true";
+    var printUrl = Url.Action("Print", "Appointment", printRoute) ?? "#";
+
+    var emptyMessage = !string.IsNullOrWhiteSpace(search)
+        ? $"No confirmed appointments match {filterLabel} and search \"{search}\"."
+        : showAll
+            ? "There are no confirmed appointments yet."
+            : $"No confirmed appointments are scheduled for {filterLabel}.";
+}
+<div class="container-fluid py-4" style="max-width: 1500px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-semibold">Appointments</h1>
+            <p class="text-muted mb-0">Track and manage appointment bookings and status. Confirmed website requests also appear here.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary @exportDisabledClass" id="btnPrintAppointments" href="@printUrl" target="_blank" rel="noopener" data-print-url="@printUrl" aria-disabled="@exportAriaDisabled" tabindex="@exportTabIndex"><i class="bi bi-printer me-1"></i>Print</a>
+            <a class="btn btn-outline-danger @exportDisabledClass" id="btnDownloadPdf" href="@pdfUrl" aria-disabled="@exportAriaDisabled" tabindex="@exportTabIndex"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
+            <a class="btn btn-outline-success @exportDisabledClass" id="btnDownloadExcel" href="@excelUrl" aria-disabled="@exportAriaDisabled" tabindex="@exportTabIndex"><i class="bi bi-file-earmark-excel me-1"></i>Download Excel</a>
+            <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Book Appointment</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success shadow-sm border-0">@TempData["SuccessMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger shadow-sm border-0">@TempData["ErrorMessage"]</div> }
+    @if (ViewBag.ErrorMessage != null) { <div class="alert alert-warning shadow-sm border-0">@ViewBag.ErrorMessage</div> }
+    @if (ViewBag.InfoMessage != null) { <div class="alert alert-info shadow-sm border-0">@ViewBag.InfoMessage</div> }
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-2 mb-3" id="appointmentDateFilters" role="group" aria-label="Date filters">
+                <a href="@BuildUrl("today", fromDate, toDate, search, sortBy, sortDir, null, pageSize)" class="@FilterButtonClass("today")" data-filter="today"><i class="bi bi-calendar-day me-1"></i>Today</a>
+                <a href="@BuildUrl("yesterday", fromDate, toDate, search, sortBy, sortDir, null, pageSize)" class="@FilterButtonClass("yesterday")" data-filter="yesterday"><i class="bi bi-calendar-minus me-1"></i>Yesterday</a>
+                <a href="@BuildUrl("last7", fromDate, toDate, search, sortBy, sortDir, null, pageSize)" class="@FilterButtonClass("last7")" data-filter="last7"><i class="bi bi-calendar-week me-1"></i>Last 7 Days</a>
+                <a href="@BuildUrl("thisMonth", fromDate, toDate, search, sortBy, sortDir, null, pageSize)" class="@FilterButtonClass("thisMonth")" data-filter="thisMonth"><i class="bi bi-calendar-month me-1"></i>This Month</a>
+                <a href="@BuildUrl("all", fromDate, toDate, search, sortBy, sortDir, null, pageSize)" class="@FilterButtonClass("all")" data-filter="all"><i class="bi bi-calendar3 me-1"></i>All</a>
+                <a href="@BuildUrl("custom", fromDate, toDate, search, sortBy, sortDir, null, pageSize)" class="@FilterButtonClass("custom")" data-filter="custom"><i class="bi bi-calendar-range me-1"></i>Custom Range</a>
+            </div>
+
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-xl-6">
+                    <form method="get" asp-controller="Appointment" asp-action="Index" class="row g-2 align-items-end" role="search">
+                        <input type="hidden" name="filter" value="@filter" />
+                        @if (filter == "custom")
+                        {
+                            <input type="hidden" name="fromDate" value="@fromDate" />
+                            <input type="hidden" name="toDate" value="@toDate" />
+                        }
+                        <input type="hidden" name="sortBy" value="@sortBy" />
+                        <input type="hidden" name="sortDir" value="@sortDir" />
+                        <input type="hidden" name="pageSize" value="@pageSize" />
+                        <div class="col-12 col-sm">
+                            <label class="form-label fw-medium" for="appointmentSearch">Search</label>
+                            <input type="search" id="appointmentSearch" name="search" value="@search" class="form-control" maxlength="100" placeholder="Appointment no, patient, phone, doctor, chamber, status..." />
+                        </div>
+                        <div class="col-12 col-sm-auto d-flex gap-2">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Search</button>
+                            @if (!string.IsNullOrWhiteSpace(search))
+                            {
+                                <a href="@BuildUrl(filter, fromDate, toDate, "", sortBy, sortDir, null, pageSize)" class="btn btn-outline-secondary" id="btnClearAppointmentSearch">Clear</a>
+                            }
+                        </div>
+                    </form>
+                </div>
+                <div class="col-12 col-xl-6">
+                    <form method="get" asp-controller="Appointment" asp-action="Index" id="customRangeForm" class="row g-2 align-items-end">
+                        <input type="hidden" name="filter" value="custom" />
+                        <input type="hidden" name="search" value="@search" />
+                        <input type="hidden" name="sortBy" value="@sortBy" />
+                        <input type="hidden" name="sortDir" value="@sortDir" />
+                        <input type="hidden" name="pageSize" value="@pageSize" />
+                        <div class="col-6 col-sm-4 col-lg-3">
+                            <label class="form-label fw-medium" for="appointmentFromDate">From Date</label>
+                            <input type="date" id="appointmentFromDate" name="fromDate" value="@fromDate" class="form-control" required />
+                        </div>
+                        <div class="col-6 col-sm-4 col-lg-3">
+                            <label class="form-label fw-medium" for="appointmentToDate">To Date</label>
+                            <input type="date" id="appointmentToDate" name="toDate" value="@toDate" class="form-control" required />
+                        </div>
+                        <div class="col-12 col-sm-4 col-lg-auto">
+                            <button type="submit" class="btn btn-outline-primary" id="btnApplyCustomRange"><i class="bi bi-funnel me-1"></i>Apply Range</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 px-sm-4 py-3 border-bottom bg-light-subtle">
+                <div>
+                    <span class="fw-semibold" id="appointmentsFilterLabel">@filterLabel</span>
+                    @if (!string.IsNullOrWhiteSpace(search))
+                    {
+                        <span class="badge text-bg-light border ms-1" id="appointmentsSearchLabel">Search: @search</span>
+                    }
+                    <span class="text-muted small ms-1" id="appointmentsTotalCount">— @totalCount appointment(s)</span>
+                    @if (totalCount > 0)
+                    {
+                        <span class="text-muted small ms-2" id="appointmentsShowingCount">Showing @startRecord–@endRecord</span>
+                    }
+                </div>
+                <div class="small text-muted">
+                    <i class="bi bi-info-circle me-1"></i>Print, PDF and Excel include all @totalCount filtered record(s), not just this page.
+                </div>
+            </div>
+
+            @if (!hasAppointments)
+            {
+                <div class="p-4 p-sm-5 text-center">
+                    <i class="bi bi-calendar2-x display-6 text-muted"></i>
+                    <h2 class="h6 mt-3 mb-1">No appointments found</h2>
+                    <p class="text-muted mb-3">@emptyMessage</p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        @if (!showAll)
+                        {
+                            <a asp-action="Index" asp-route-filter="all" class="btn btn-outline-primary btn-sm"><i class="bi bi-calendar3 me-1"></i>View All Dates</a>
+                        }
+                        @if (!isToday)
+                        {
+                            <a asp-action="Index" asp-route-filter="today" class="btn btn-outline-secondary btn-sm"><i class="bi bi-calendar-day me-1"></i>Today</a>
+                        }
+                        <a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Book Appointment</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive" id="appointmentsPrintArea" data-filter-label="@filterLabel">
+                    <table class="table table-hover align-middle mb-0" id="appointmentsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4" aria-sort="@AriaSort("appointmentNo")">
+                                    <a class="text-decoration-none text-reset d-inline-flex align-items-center gap-1" href="@SortUrl("appointmentNo")">No. <i class="bi @SortIcon("appointmentNo") small" aria-hidden="true"></i></a>
+                                </th>
+                                <th aria-sort="@AriaSort("date")">
+                                    <a class="text-decoration-none text-reset d-inline-flex align-items-center gap-1" href="@SortUrl("date")">Date <i class="bi @SortIcon("date") small" aria-hidden="true"></i></a>
+                                </th>
+                                <th aria-sort="@AriaSort("time")">
+                                    <a class="text-decoration-none text-reset d-inline-flex align-items-center gap-1" href="@SortUrl("time")">Time <i class="bi @SortIcon("time") small" aria-hidden="true"></i></a>
+                                </th>
+                                <th aria-sort="@AriaSort("doctor")">
+                                    <a class="text-decoration-none text-reset d-inline-flex align-items-center gap-1" href="@SortUrl("doctor")">Doctor <i class="bi @SortIcon("doctor") small" aria-hidden="true"></i></a>
+                                </th>
+                                <th aria-sort="@AriaSort("patient")">
+                                    <a class="text-decoration-none text-reset d-inline-flex align-items-center gap-1" href="@SortUrl("patient")">Patient <i class="bi @SortIcon("patient") small" aria-hidden="true"></i></a>
+                                </th>
+                                <th aria-sort="@AriaSort("phone")">
+                                    <a class="text-decoration-none text-reset d-inline-flex align-items-center gap-1" href="@SortUrl("phone")">Phone Number <i class="bi @SortIcon("phone") small" aria-hidden="true"></i></a>
+                                </th>
+                                <th aria-sort="@AriaSort("chamber")">
+                                    <a class="text-decoration-none text-reset d-inline-flex align-items-center gap-1" href="@SortUrl("chamber")">Chamber <i class="bi @SortIcon("chamber") small" aria-hidden="true"></i></a>
+                                </th>
+                                <th aria-sort="@AriaSort("status")">
+                                    <a class="text-decoration-none text-reset d-inline-flex align-items-center gap-1" href="@SortUrl("status")">Status <i class="bi @SortIcon("status") small" aria-hidden="true"></i></a>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var a in Model!)
+                        {
+                            var badge = a.AppointmentStatus == "Confirmed" ? "bg-success-subtle text-success border-success-subtle"
+                                : a.AppointmentStatus == "Cancelled" ? "bg-danger-subtle text-danger border-danger-subtle"
+                                : a.AppointmentStatus == "Completed" ? "bg-secondary-subtle text-secondary border-secondary-subtle"
+                                : "bg-warning-subtle text-warning-emphasis border-warning-subtle";
+                            <tr>
+                                <td class="ps-4 fw-medium">@a.AppointmentNo</td>
+                                <td>@a.AppointmentDate.ToString("yyyy-MM-dd")</td>
+                                <td>@a.AppointmentTime.ToString(@"hh\:mm")</td>
+                                <td>@(a.DoctorName ?? $"#{a.DoctorId}")</td>
+                                <td>@(a.PatientName ?? $"#{a.PatientId}")</td>
+                                <td>@(a.PatientPhone ?? "-")</td>
+                                <td>@(a.ChamberName ?? $"#{a.ChamberId}")</td>
+                                <td><span class="badge border @badge">@a.AppointmentStatus</span></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 px-sm-4 py-3 border-top">
+                    <div class="small text-muted" id="appointmentsPaginationSummary">Showing @startRecord–@endRecord of @totalCount record(s)</div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <form method="get" asp-controller="Appointment" asp-action="Index" class="d-flex align-items-center gap-2">
+                            <input type="hidden" name="filter" value="@filter" />
+                            @if (filter == "custom")
+                            {
+                                <input type="hidden" name="fromDate" value="@fromDate" />
+                                <input type="hidden" name="toDate" value="@toDate" />
+                            }
+                            <input type="hidden" name="search" value="@search" />
+                            <input type="hidden" name="sortBy" value="@sortBy" />
+                            <input type="hidden" name="sortDir" value="@sortDir" />
+                            <label class="small text-muted mb-0" for="appointmentPageSize">Per page</label>
+                            <select id="appointmentPageSize" name="pageSize" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+                                @foreach (var size in pageSizeOptions)
+                                {
+                                    if (size == pageSize)
+                                    {
+                                        <option value="@size" selected>@size</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@size">@size</option>
+                                    }
+                                }
+                            </select>
+                        </form>
+
+                        @if (totalPages > 1)
+                        {
+                            <nav aria-label="Appointment pages">
+                                <ul class="pagination pagination-sm mb-0 flex-wrap">
+                                    <li class="page-item @(page <= 1 ? "disabled" : string.Empty)">
+                                        <a class="page-link" href="@(page <= 1 ? "#" : BuildUrl(filter, fromDate, toDate, search, sortBy, sortDir, page - 1, pageSize))" aria-label="Previous">Previous</a>
+                                    </li>
+                                    @for (var p = pageWindowStart; p <= pageWindowEnd; p++)
+                                    {
+                                        <li class="page-item @(p == page ? "active" : string.Empty)">
+                                            <a class="page-link" href="@BuildUrl(filter, fromDate, toDate, search, sortBy, sortDir, p, pageSize)" aria-current="@(p == page ? "page" : null)">@p</a>
+                                        </li>
+                                    }
+                                    <li class="page-item @(page >= totalPages ? "disabled" : string.Empty)">
+                                        <a class="page-link" href="@(page >= totalPages ? "#" : BuildUrl(filter, fromDate, toDate, search, sortBy, sortDir, page + 1, pageSize))" aria-label="Next">Next</a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/appointments-index.js" asp-append-version="true"></script>
+}

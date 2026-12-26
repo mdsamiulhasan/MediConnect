@@ -1,0 +1,84 @@
+@model MediConnect.UI.Models.Appointment.AppointmentVM
+@{
+    ViewData["Title"] = "Appointment Details";
+}
+<div class="container py-4" style="max-width: 900px;">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+        <h2 class="mb-0">Appointment Details</h2>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Index">Back</a>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Appointment No</dt>
+                <dd class="col-sm-8">@Model.AppointmentNo</dd>
+
+                <dt class="col-sm-4">Doctor</dt>
+                <dd class="col-sm-8">@(Model.DoctorName ?? $"#{Model.DoctorId}")</dd>
+
+                <dt class="col-sm-4">Patient</dt>
+                <dd class="col-sm-8">@(Model.PatientName ?? $"#{Model.PatientId}")</dd>
+
+                <dt class="col-sm-4">Chamber</dt>
+                <dd class="col-sm-8">@(Model.ChamberName ?? $"#{Model.ChamberId}")</dd>
+
+                <dt class="col-sm-4">Date</dt>
+                <dd class="col-sm-8">@Model.AppointmentDate.ToString("yyyy-MM-dd")</dd>
+
+                <dt class="col-sm-4">Time</dt>
+                <dd class="col-sm-8">@Model.AppointmentTime.ToString(@"hh\:mm")</dd>
+
+                <dt class="col-sm-4">Status</dt>
+                <dd class="col-sm-8">@Model.AppointmentStatus</dd>
+
+                <dt class="col-sm-4">Booking Source</dt>
+                <dd class="col-sm-8">@Model.BookingSource</dd>
+
+                <dt class="col-sm-4">Problem</dt>
+                <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.ProblemDescription) ? "-" : Model.ProblemDescription)</dd>
+
+                <dt class="col-sm-4">Notes</dt>
+                <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Notes) ? "-" : Model.Notes)</dd>
+
+                <dt class="col-sm-4">Created At</dt>
+                <dd class="col-sm-8">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Update Status</div>
+        <div class="card-body">
+            <form asp-action="UpdateStatus" method="post" class="row g-2 align-items-end">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.AppointmentId" />
+                <div class="col-md-4">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        @foreach (var s in new[] { "Pending", "Confirmed", "Completed", "Cancelled", "NoShow", "Rescheduled" })
+                        {
+                            <option value="@s" selected="@(Model.AppointmentStatus == s)">@s</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Notes (optional)</label>
+                    <input type="text" name="notes" class="form-control" value="@Model.Notes" />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

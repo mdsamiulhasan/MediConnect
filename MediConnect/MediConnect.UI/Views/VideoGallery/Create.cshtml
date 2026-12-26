@@ -1,0 +1,45 @@
+﻿@model MediConnect.UI.Models.DoctorContent.DoctorContentEditVM
+@using MediConnect.UI.Models.DoctorContent
+@{
+    ViewData["Title"] = "Add Video";
+    var categories = ViewBag.Categories as List<ContentCategoryVM> ?? new();
+}
+<div class="container-fluid py-4" style="max-width:1000px;">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+    <div><h1 class="h3 mb-1 fw-semibold">Add Video</h1><p class="text-muted mb-0">Upload a video or save video information.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+  </div>
+  <div class="card border-0 shadow-sm"><div class="card-body p-4">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+      @Html.AntiForgeryToken()
+      <input type="hidden" asp-for="ContentType" value="Video" />
+      <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+      <div class="row g-3">
+        @if (ViewBag.Doctors != null)
+        {
+          <div class="col-md-4">
+            <label asp-for="DoctorId" class="form-label fw-medium">Doctor <span class="text-danger">*</span></label>
+            <select asp-for="DoctorId" class="form-select">
+              <option value="">-- Select Doctor --</option>
+              @foreach (var doc in (ViewBag.Doctors as List<MediConnect.UI.Models.Doctor.DoctorProfileVM> ?? new()))
+              {
+                <option value="@doc.DoctorId">@doc.FullName</option>
+              }
+            </select>
+            <span asp-validation-for="DoctorId" class="text-danger small"></span>
+          </div>
+        }
+        <div class="col-md-8"><label asp-for="Title" class="form-label fw-medium">Title <span class="text-danger">*</span></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="CategoryId" class="form-label fw-medium">Category</label><select asp-for="CategoryId" class="form-select"><option value="">-- Select --</option>@foreach(var c in categories){<option value="@c.CategoryId">@c.CategoryName</option>}</select></div>
+        <div class="col-12"><label asp-for="Description" class="form-label fw-medium">Description</label><textarea asp-for="Description" class="form-control" rows="4"></textarea></div>
+        <div class="col-md-8"><label asp-for="UploadFile" class="form-label fw-medium">Video File (MP4/WebM/MOV)</label><input asp-for="UploadFile" type="file" class="form-control" accept=".mp4,.webm,.mov,video/*" /><div class="form-text">Optional if you provide a YouTube/Vimeo URL in description or external link field.</div></div>
+        <div class="col-md-4"><label asp-for="ExternalVideoUrl" class="form-label fw-medium">YouTube/Vimeo URL (optional)</label><input asp-for="ExternalVideoUrl" class="form-control" placeholder="https://..." /></div>
+        <div class="col-md-4"><label asp-for="SortOrder" class="form-label fw-medium">Display Order</label><input asp-for="SortOrder" type="number" class="form-control" value="0" /></div>
+        <div class="col-md-4"><label asp-for="Visibility" class="form-label fw-medium">Visibility</label><select asp-for="Visibility" class="form-select"><option value="Public">Public</option><option value="Internal">Internal</option></select></div>
+        <div class="col-md-4"><label class="form-label fw-medium">Status</label><div class="form-control bg-light">Published (visible on Home)</div><input type="hidden" asp-for="ContentStatus" value="Published" /></div>
+      </div>
+      <div class="mt-4 d-flex gap-2 flex-wrap"><button type="submit" class="btn btn-primary">Save Video</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+    </form>
+  </div></div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

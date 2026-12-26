@@ -1,0 +1,140 @@
+@model MediConnect.UI.Models.Blog.BlogDetailPageVM
+@using System.Text.Json
+@{
+    var post = Model.Post;
+    ViewData["Title"] = string.IsNullOrWhiteSpace(post.SeoTitle) ? post.Title : post.SeoTitle;
+    var apiBase = Model.ApiBase ?? "";
+    string Img(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return "";
+        if (path.StartsWith("/api/", StringComparison.OrdinalIgnoreCase)) return apiBase + path;
+        return path;
+    }
+    var img = Img(post.FeaturedImagePath);
+    var alt = string.IsNullOrWhiteSpace(post.FeaturedImageAltText) ? post.Title : post.FeaturedImageAltText;
+    var metaDesc = string.IsNullOrWhiteSpace(post.SeoDescription)
+        ? (string.IsNullOrWhiteSpace(post.Summary) ? (post.Body.Length > 160 ? post.Body.Substring(0, 160) : post.Body) : post.Summary)
+        : post.SeoDescription;
+    var canonical = Model.CanonicalUrl;
+    var publishedIso = (post.PublishedAt ?? post.CreatedAt).ToUniversalTime().ToString("o");
+    var jsonLd = JsonSerializer.Serialize(new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "BlogPosting",
+        ["headline"] = post.Title,
+        ["description"] = metaDesc,
+        ["image"] = string.IsNullOrWhiteSpace(img) ? null : img,
+        ["datePublished"] = publishedIso,
+        ["dateModified"] = publishedIso,
+        ["author"] = new Dictionary<string, object?> { ["@type"] = "Person", ["name"] = string.IsNullOrWhiteSpace(post.AuthorName) ? "MediConnect Doctor" : post.AuthorName },
+        ["mainEntityOfPage"] = canonical
+    });
+}
+
+@section Head {
+    <meta name="description" content="@metaDesc" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="canonical" href="@canonical" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="@ViewData["Title"]" />
+    <meta property="og:description" content="@metaDesc" />
+    <meta property="og:url" content="@canonical" />
+    @if (!string.IsNullOrWhiteSpace(img)) { <meta property="og:image" content="@img" /> }
+    <meta name="twitter:card" content="@(string.IsNullOrWhiteSpace(img) ? "summary" : "summary_large_image")" />
+    <meta name="twitter:title" content="@ViewData["Title"]" />
+    <meta name="twitter:description" content="@metaDesc" />
+    @if (!string.IsNullOrWhiteSpace(img)) { <meta name="twitter:image" content="@img" /> }
+    <script type="application/ld+json">@Html.Raw(jsonLd)</script>
+}
+
+<div class="container py-5" style="max-width: 1100px;">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Blog" asp-action="Index">Blog</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@post.Title</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <article class="card border-0 shadow-sm overflow-hidden">
+                @if (!string.IsNullOrWhiteSpace(img))
+                {
+                    <img src="@img" alt="@alt" class="w-100" style="max-height: 440px; object-fit: cover;" />
+                }
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                        <a class="badge text-bg-light border text-decoration-none" asp-controller="Blog" asp-action="Index" asp-route-categoryId="@post.BlogCategoryId">@(string.IsNullOrWhiteSpace(post.CategoryName) ? "Health Tips" : post.CategoryName)</a>
+                        @if (post.PublishedAt.HasValue)
+                        {
+                            <span class="text-muted small">@post.PublishedAt.Value.ToLocalTime().ToString("MMMM dd, yyyy")</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(post.AuthorName))
+                        {
+                            <span class="text-muted small">· By @post.AuthorName</span>
+                        }
+                    </div>
+
+                    <h1 class="display-6 fw-semibold mb-3">@post.Title</h1>
+
+                    @if (!string.IsNullOrWhiteSpace(post.Summary))
+                    {
+                        <p class="lead text-muted">@post.Summary</p>
+                        <hr />
+                    }
+
+                    <div class="blog-content" style="white-space: pre-wrap; line-height: 1.9; font-size: 1.03rem;">@post.Body</div>
+
+                    <hr class="my-4" />
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <span class="small text-muted me-2">Share:</span>
+                        <a class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString(canonical)">Facebook</a>
+                        <a class="btn btn-sm btn-outline-dark" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url=@Uri.EscapeDataString(canonical)&text=@Uri.EscapeDataString(post.Title)">X / Twitter</a>
+                        <a class="btn btn-sm btn-outline-success" target="_blank" rel="noopener" href="https://wa.me/?text=@Uri.EscapeDataString(post.Title + " " + canonical)">WhatsApp</a>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard && navigator.clipboard.writeText('@canonical'); this.textContent='Copied!';">Copy Link</button>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h6 mb-3">Related articles</h2>
+                    @if (Model.Related == null || Model.Related.Count == 0)
+                    {
+                        <p class="text-muted small mb-0">No related articles yet.</p>
+                    }
+                    else
+                    {
+                        <div class="d-grid gap-3">
+                            @foreach (var r in Model.Related)
+                            {
+                                var rImg = Img(r.FeaturedImagePath);
+                                <a class="text-decoration-none text-reset d-flex gap-3 flex-wrap" asp-controller="Blog" asp-action="Details" asp-route-slug="@r.Slug">
+                                    @if (!string.IsNullOrWhiteSpace(rImg))
+                                    {
+                                        <img src="@rImg" alt="@(string.IsNullOrWhiteSpace(r.FeaturedImageAltText)?r.Title:r.FeaturedImageAltText)" style="width:72px;height:72px;object-fit:cover;border-radius:10px;" loading="lazy" />
+                                    }
+                                    <div>
+                                        <div class="small text-muted">@(r.CategoryName ?? "Health Tips")</div>
+                                        <div class="fw-semibold" style="line-height:1.35;">@r.Title</div>
+                                    </div>
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h6 mb-2">More articles</h2>
+                    <p class="text-muted small mb-3">Browse all published health tips and articles.</p>
+                    <a class="btn btn-primary w-100" asp-controller="Blog" asp-action="Index">Go to Blog</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

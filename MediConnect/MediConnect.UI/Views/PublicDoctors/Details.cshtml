@@ -1,0 +1,19 @@
+@model MediConnect.UI.Models.PublicDoctorVM
+@{ ViewData["Title"] = Model.FullName; }
+<article>
+<a asp-action="Index">&larr; Doctor directory</a>
+<header class="my-4">
+ @if (!string.IsNullOrWhiteSpace(Model.ProfileImagePath)) { <img src="@Model.ProfileImagePath" alt="Profile of @Model.FullName" class="rounded-circle mb-3" style="width:140px;height:140px;object-fit:cover" /> }
+ <h1>@Model.FullName</h1><p class="lead">@Model.Designation</p><p>@Model.PrimarySpecialty</p>
+</header>
+@if (!string.IsNullOrWhiteSpace(Model.Biography)) { <section><h2 class="h4">About</h2><p>@Model.Biography</p></section> }
+@if (Model.Qualifications.Count > 0) { <section><h2 class="h4">Qualifications</h2><ul>@foreach (var item in Model.Qualifications) { <li>@item</li> }</ul></section> }
+@if (Model.Specializations.Count > 0) { <section><h2 class="h4">Specializations</h2><ul>@foreach (var item in Model.Specializations) { <li>@item</li> }</ul></section> }
+@if (Model.Experiences.Count > 0) { <section><h2 class="h4">Experience</h2><ul>@foreach (var item in Model.Experiences) { <li>@item</li> }</ul></section> }
+@if (Model.Trainings.Count > 0) { <section><h2 class="h4">Training</h2><ul>@foreach (var item in Model.Trainings) { <li>@item</li> }</ul></section> }
+@if (Model.Awards.Count > 0) { <section><h2 class="h4">Awards</h2><ul>@foreach (var item in Model.Awards) { <li>@item</li> }</ul></section> }
+@if (Model.Services.Count > 0) { <section><h2 class="h4">Services</h2><ul>@foreach (var item in Model.Services) { <li>@item</li> }</ul></section> }
+@if (Model.Schedules.Count > 0) { <section><h2 class="h4">Consultation schedule</h2><ul>@foreach (var item in Model.Schedules) { <li>@item</li> }</ul></section> }
+@if (Model.Chambers.Count > 0) { <section><h2 class="h4">Consultation locations</h2><div class="row g-3">@foreach (var chamber in Model.Chambers) { <div class="col-md-6"><div class="card"><div class="card-body"><h3 class="h5">@chamber.Name</h3><p>@chamber.Address</p>@if (chamber.ContactNumber != null) { <p>Appointments: @chamber.ContactNumber</p> }@if (chamber.AppointmentFee.HasValue) { <p>Fee: @chamber.AppointmentFee.Value.ToString("C")</p> }@if (Uri.TryCreate(chamber.MapUrl, UriKind.Absolute, out var map) && (map.Scheme == "https" || map.Scheme == "http")) { <a href="@map" rel="noopener noreferrer">Map</a> }</div></div></div> }</div></section> }
+@if (Model.PublicContents.Count > 0) { <section class="mt-4"><h2 class="h4">Public content</h2><ul>@foreach (var content in Model.PublicContents) { <li><a asp-action="Content" asp-route-id="@content.ContentId">@content.Title</a> <span class="text-muted">(@content.ContentType)</span></li> }</ul></section> }
+</article>

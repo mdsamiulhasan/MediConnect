@@ -1,0 +1,104 @@
+@model List<MediConnect.UI.Models.DoctorContent.DoctorContentVM>
+@{
+    ViewData["Title"] = "Doctor Content";
+}
+<div class="container-fluid py-4" style="max-width: 1500px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-semibold">Doctor Content</h1>
+            <p class="text-muted mb-0">Manage articles, documents, and media content.</p>
+        </div>
+        @if (ViewBag.CanAddContent == true)
+        {
+            <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Add New Content</a>
+        }
+    </div>
+
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success shadow-sm border-0">@TempData["SuccessMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger shadow-sm border-0">@TempData["ErrorMessage"]</div> }
+    @if (ViewBag.ErrorMessage != null) { <div class="alert alert-warning shadow-sm border-0">@ViewBag.ErrorMessage</div> }
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="Index" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-medium">Search</label>
+                    <input name="search" class="form-control" value="@ViewBag.Search" placeholder="Title or description" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-medium">Content Type</label>
+                    <select name="contentType" class="form-select">
+                        <option value="">All</option>
+                        <option value="Article" selected="@(ViewBag.ContentType == "Article")">Article</option>
+                        <option value="Document" selected="@(ViewBag.ContentType == "Document")">Document</option>
+                        <option value="Image" selected="@(ViewBag.ContentType == "Image")">Image</option>
+                        <option value="Audio" selected="@(ViewBag.ContentType == "Audio")">Audio</option>
+                        <option value="Video" selected="@(ViewBag.ContentType == "Video")">Video</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-medium">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All</option>
+                        <option value="Draft" selected="@(ViewBag.Status == "Draft")">Draft</option>
+                        <option value="Pending" selected="@(ViewBag.Status == "Pending")">Pending</option>
+                        <option value="Published" selected="@(ViewBag.Status == "Published")">Published</option>
+                        <option value="Archived" selected="@(ViewBag.Status == "Archived")">Archived</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2 flex-wrap">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                    <a class="btn btn-outline-secondary w-100" asp-action="Index">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            @if (Model == null || Model.Count == 0)
+            {
+                <div class="p-5 text-center"><i class="bi bi-collection-play display-6 text-muted"></i><h2 class="h6 mt-3 mb-1">No content found</h2><p class="text-muted mb-0">Add content to get started.</p></div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light"><tr><th class="ps-4">Title</th><th>Type</th><th>Category</th><th>Visibility</th><th>Status</th><th>Created</th><th class="text-end pe-4">Actions</th></tr></thead>
+                        <tbody>
+                        @foreach (var c in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-medium">@c.Title</td>
+                                <td>@c.ContentType</td>
+                                <td>@(c.CategoryName ?? "-")</td>
+                                <td>@c.Visibility</td>
+                                <td><span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">@c.ContentStatus</span></td>
+                                <td>@c.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                <td class="text-end pe-4">
+                                    <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                        <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@c.ContentId">View</a>
+                                        @if (ViewBag.CanEditContent == true)
+                                        {
+                                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@c.ContentId">Edit</a>
+                                        }
+                                        @if (ViewBag.CanDeleteContent == true)
+                                        {
+                                            <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this content? This action cannot be undone.');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@c.ContentId" />
+                                                <input type="hidden" name="rowVersion" value="@c.RowVersion" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,31 @@
+﻿@model MediConnect.UI.Models.DoctorContent.DoctorContentEditVM
+@using MediConnect.UI.Models.DoctorContent
+@{
+    ViewData["Title"] = "Edit Video";
+    var categories = ViewBag.Categories as List<ContentCategoryVM> ?? new();
+}
+<div class="container-fluid py-4" style="max-width:1000px;">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+    <div><h1 class="h3 mb-1 fw-semibold">Edit Video</h1></div>
+    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.ContentId">Back</a>
+  </div>
+  <div class="card border-0 shadow-sm"><div class="card-body p-4">
+    <form asp-action="Edit" asp-route-id="@Model.ContentId" method="post" enctype="multipart/form-data">
+      @Html.AntiForgeryToken()
+      <input type="hidden" asp-for="ContentId" /><input type="hidden" asp-for="RowVersion" /><input type="hidden" asp-for="ContentType" value="Video" />
+      <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+      <div class="row g-3">
+        <div class="col-md-8"><label asp-for="Title" class="form-label fw-medium">Title <span class="text-danger">*</span></label><input asp-for="Title" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="CategoryId" class="form-label fw-medium">Category</label><select asp-for="CategoryId" class="form-select"><option value="">-- Select --</option>@foreach(var c in categories){ if(Model.CategoryId==c.CategoryId){<option value="@c.CategoryId" selected>@c.CategoryName</option>} else {<option value="@c.CategoryId">@c.CategoryName</option>} }</select></div>
+        <div class="col-12"><label asp-for="Description" class="form-label fw-medium">Description</label><textarea asp-for="Description" class="form-control" rows="4"></textarea></div>
+        <div class="col-md-8"><label asp-for="UploadFile" class="form-label fw-medium">Replace Video File (optional)</label><input asp-for="UploadFile" type="file" class="form-control" accept=".mp4,.webm,.mov,video/*" /></div>
+        <div class="col-md-4"><label asp-for="ExternalVideoUrl" class="form-label fw-medium">YouTube/Vimeo URL (optional)</label><input asp-for="ExternalVideoUrl" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="SortOrder" class="form-label fw-medium">Display Order</label><input asp-for="SortOrder" type="number" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="Visibility" class="form-label fw-medium">Visibility</label><select asp-for="Visibility" class="form-select"><option value="Public">Public</option><option value="Internal">Internal</option></select></div>
+        <div class="col-md-4"><label asp-for="ContentStatus" class="form-label fw-medium">Status</label><select asp-for="ContentStatus" class="form-select"><option value="Draft">Draft</option><option value="Published">Published</option><option value="Archived">Archived</option></select></div>
+      </div>
+      <div class="mt-4 d-flex gap-2 flex-wrap"><button type="submit" class="btn btn-primary">Save Changes</button><a asp-action="Details" asp-route-id="@Model.ContentId" class="btn btn-outline-secondary">Cancel</a></div>
+    </form>
+  </div></div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

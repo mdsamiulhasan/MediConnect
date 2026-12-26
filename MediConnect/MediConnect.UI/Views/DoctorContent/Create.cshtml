@@ -1,0 +1,274 @@
+@model MediConnect.UI.Models.DoctorContent.DoctorContentEditVM
+@{
+    ViewData["Title"] = "Add Content";
+    var categories = ViewBag.Categories as List<MediConnect.UI.Models.DoctorContent.ContentCategoryVM> ?? new();
+    var blogCategories = ViewBag.BlogCategories as List<MediConnect.UI.Models.Blog.BlogCategoryVM> ?? new();
+}
+<div class="container-fluid py-4" style="max-width: 1150px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb mb-2"><li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Content</a></li><li class="breadcrumb-item active">Create</li></ol></nav>
+            <h1 class="h3 mb-1 fw-semibold">Add New Content</h1>
+            <p class="text-muted mb-0">Publish an article, document, image, audio, or video for the platform.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Content</a>
+    </div>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data" id="contentCreateForm">
+        @Html.AntiForgeryToken()
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+        {
+            <div class="alert alert-danger shadow-sm border-0 mb-4"><div asp-validation-summary="ModelOnly"></div></div>
+        }
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <span class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px;"><i class="bi bi-file-earmark-text fs-5"></i></span>
+                            <div><h2 class="h5 mb-0">Content Details</h2><p class="text-muted small mb-0">Title, category, and description.</p></div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label asp-for="Title" class="form-label fw-medium">Title <span class="text-danger">*</span></label>
+                                <input asp-for="Title" class="form-control" placeholder="Enter content title" />
+                                <span asp-validation-for="Title" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="CategoryId" class="form-label fw-medium">Category</label>
+                                <select asp-for="CategoryId" class="form-select">
+                                    <option value="">-- None --</option>
+                                    @foreach (var cat in categories)
+                                    {
+                                        <option value="@cat.CategoryId" selected="@(Model.CategoryId == cat.CategoryId)">@cat.CategoryName</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Description" class="form-label fw-medium">Description</label>
+                                <textarea asp-for="Description" class="form-control" rows="6" placeholder="Write a description or summary..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4" id="blogFieldsCard">
+                    <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <span class="rounded-circle bg-info bg-opacity-10 text-info d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px;"><i class="bi bi-journal-richtext fs-5"></i></span>
+                            <div><h2 class="h5 mb-0">Blog / Article Details</h2><p class="text-muted small mb-0">Used when Content Type is Article. Published articles appear on the website blog section.</p></div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="BlogCategoryId" class="form-label fw-medium">Blog Category</label>
+                                <select asp-for="BlogCategoryId" class="form-select">
+                                    <option value="">-- Select Blog Category --</option>
+                                    @foreach (var bc in blogCategories)
+                                    {
+                                        <option value="@bc.BlogCategoryId" selected="@(Model.BlogCategoryId == bc.BlogCategoryId)">@bc.CategoryName</option>
+                                    }
+                                </select>
+                                <div class="form-text">Loaded from Blog Categories.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="SeoTitle" class="form-label fw-medium">SEO Title</label>
+                                <input asp-for="SeoTitle" class="form-control" placeholder="SEO title (optional)" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="FeaturedImageAltText" class="form-label fw-medium">Featured Image Alt Text</label>
+                                <input asp-for="FeaturedImageAltText" class="form-control" placeholder="Describe the featured image" />
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Summary" class="form-label fw-medium">Summary</label>
+                                <textarea asp-for="Summary" class="form-control" rows="3" placeholder="Short summary for blog listing (optional)"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="SeoDescription" class="form-label fw-medium">SEO Description</label>
+                                <textarea asp-for="SeoDescription" class="form-control" rows="2" placeholder="Meta description for search engines (optional)"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <div class="alert alert-light border mb-0 small text-muted">
+                                    <i class="bi bi-info-circle me-1"></i>Featured image uses the uploaded media file / thumbnail. For best blog display, upload an image.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <span class="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px;"><i class="bi bi-cloud-arrow-up fs-5"></i></span>
+                            <div><h2 class="h5 mb-0">Media File</h2><p class="text-muted small mb-0">Upload the content file.</p></div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <label asp-for="UploadFile" class="form-label fw-medium">Upload File</label>
+                        <input asp-for="UploadFile" type="file" class="form-control" id="uploadFileInput" />
+                        <span asp-validation-for="UploadFile" class="text-danger small d-block mt-1"></span>
+                        <div id="uploadFileClientError" class="text-danger small mt-1" style="display:none;"></div>
+                        <div class="form-text" id="uploadFileHelp">Images up to 10 MB. Videos (MP4, WebM, MOV) up to 250 MB. Documents up to 20 MB.</div>
+                        <div class="mt-3 d-none" id="uploadProgressWrap">
+                            <div class="d-flex justify-content-between small text-muted mb-1 flex-wrap">
+                                <span id="uploadProgressText">Uploading...</span>
+                                <span id="uploadProgressPct">0%</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0 pt-4 px-4 pb-0"><h2 class="h6 mb-0">Publishing</h2></div>
+                    <div class="card-body p-4">
+                        @if (ViewBag.Doctors != null)
+                        {
+                            <div class="mb-3">
+                                <label asp-for="DoctorId" class="form-label fw-medium">Doctor</label>
+                                <select asp-for="DoctorId" class="form-select">
+                                    <option value="">-- Select Doctor --</option>
+                                    @foreach (var doc in ViewBag.Doctors as List<MediConnect.UI.Models.Doctor.DoctorProfileVM> ?? new())
+                                    {
+                                        <option value="@doc.DoctorId">@doc.FullName</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="DoctorId" class="text-danger small"></span>
+                            </div>
+                        }
+                        <div class="mb-3">
+                            <label asp-for="ContentType" class="form-label fw-medium">Content Type</label>
+                            <select asp-for="ContentType" class="form-select"><option>Article</option><option>Document</option><option>Image</option><option>Audio</option><option>Video</option></select>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Visibility" class="form-label fw-medium">Visibility</label>
+                            <select asp-for="Visibility" class="form-select"><option>Public</option><option>Authenticated</option><option>Private</option><option>SelectedUser</option><option>SelectedRole</option></select>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="ContentStatus" class="form-label fw-medium">Status</label>
+                            <select asp-for="ContentStatus" class="form-select"><option>Draft</option><option>Pending</option><option>Published</option><option>Archived</option></select>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input asp-for="AllowDownload" class="form-check-input" role="switch" />
+                            <label asp-for="AllowDownload" class="form-check-label fw-medium">Allow download</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check2-circle me-1"></i>Create Content</button>
+                        <a asp-action="Index" class="btn btn-light border">Cancel</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const form = document.getElementById('contentCreateForm');
+            const fileInput = document.getElementById('uploadFileInput');
+            const typeInput = document.getElementById('ContentType');
+            const errorEl = document.getElementById('uploadFileClientError');
+            const progressWrap = document.getElementById('uploadProgressWrap');
+            const progressBar = document.getElementById('uploadProgressBar');
+            const progressText = document.getElementById('uploadProgressText');
+            const progressPct = document.getElementById('uploadProgressPct');
+            const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+            if (!form || !fileInput) return;
+
+            function showError(msg) {
+                errorEl.textContent = msg || '';
+                errorEl.style.display = msg ? 'block' : 'none';
+            }
+
+            function isVideoSelected() {
+                const type = (typeInput && typeInput.value || '').toLowerCase();
+                const name = (fileInput.value || '').toLowerCase();
+                return type === 'video' || name.endsWith('.mp4') || name.endsWith('.webm') || name.endsWith('.mov');
+            }
+
+            function toggleBlogFields() {
+                const card = document.getElementById('blogFieldsCard');
+                if (!card) return;
+                const type = (typeInput && typeInput.value || '').toLowerCase();
+                card.style.display = type === 'article' ? '' : 'none';
+            }
+            if (typeInput) { typeInput.addEventListener('change', toggleBlogFields); toggleBlogFields(); }
+
+            function validateFile() {
+                showError('');
+                const file = fileInput.files && fileInput.files[0];
+                if (!file) return true;
+
+                const name = (file.name || '').toLowerCase();
+                const ext = name.includes('.') ? name.substring(name.lastIndexOf('.')) : '';
+                const type = (typeInput && typeInput.value || '').toLowerCase();
+                const videoExts = ['.mp4', '.webm', '.mov'];
+                const imageExts = ['.jpg', '.jpeg', '.png', '.gif', '.webp'];
+                const docExts = ['.pdf', '.txt', '.csv', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx'];
+
+                if (type === 'video' || videoExts.includes(ext)) {
+                    if (!videoExts.includes(ext)) { showError('Only MP4, WebM and MOV video formats are allowed.'); return false; }
+                    if (file.size > 250 * 1024 * 1024) { showError('Video size cannot exceed 250 MB.'); return false; }
+                    return true;
+                }
+
+                if (type === 'image' || imageExts.includes(ext)) {
+                    if (file.size > 10 * 1024 * 1024) { showError('Image size cannot exceed 10 MB.'); return false; }
+                    return true;
+                }
+
+                if (docExts.includes(ext)) {
+                    if (file.size > 20 * 1024 * 1024) { showError('Document size cannot exceed 20 MB.'); return false; }
+                    return true;
+                }
+
+                if (file.size > 25 * 1024 * 1024) { showError('File size cannot exceed 25 MB.'); return false; }
+                return true;
+            }
+
+            fileInput.addEventListener('change', validateFile);
+            if (typeInput) typeInput.addEventListener('change', validateFile);
+
+            form.addEventListener('submit', function (e) {
+                if (!navigator.onLine) {
+                    e.preventDefault();
+                    showError('Network error. Please check your connection.');
+                    return;
+                }
+                if (!validateFile()) {
+                    e.preventDefault();
+                    fileInput.focus();
+                    return;
+                }
+
+                if (form.dataset.submitting === 'true') {
+                    e.preventDefault();
+                    return;
+                }
+
+                const file = fileInput.files && fileInput.files[0];
+                if (file && submitBtn) {
+                    form.dataset.submitting = 'true';
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Uploading...';
+                    progressWrap.classList.remove('d-none');
+                    progressBar.style.width = '100%';
+                    progressPct.textContent = file.size > 0 ? 'Please wait' : '0%';
+                    progressText.textContent = isVideoSelected() ? 'Uploading video...' : 'Uploading file...';
+                }
+            });
+        })();
+    </script>
+}

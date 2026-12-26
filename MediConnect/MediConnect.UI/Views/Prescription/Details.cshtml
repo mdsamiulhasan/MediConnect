@@ -1,0 +1,35 @@
+@model MediConnect.UI.Models.Prescription.PrescriptionVM
+@{ ViewData["Title"] = "Prescription Details"; }
+<div class="container py-4" style="max-width:1000px;">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+        <h2 class="mb-0">Prescription</h2>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Index">Back</a>
+    </div>
+    <div class="card mb-3">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Prescription No</dt><dd class="col-sm-9">@Model.PrescriptionNo</dd>
+                <dt class="col-sm-3">Date</dt><dd class="col-sm-9">@Model.PrescriptionDate.ToString("yyyy-MM-dd HH:mm")</dd>
+                <dt class="col-sm-3">Doctor</dt><dd class="col-sm-9">@(Model.DoctorName ?? ("#"+Model.DoctorId))</dd>
+                <dt class="col-sm-3">Patient</dt><dd class="col-sm-9">@(Model.PatientName ?? ("#"+Model.PatientId))</dd>
+                <dt class="col-sm-3">Diagnosis</dt><dd class="col-sm-9">@(Model.Diagnosis ?? "-")</dd>
+                <dt class="col-sm-3">Advice</dt><dd class="col-sm-9">@(Model.Advice ?? "-")</dd>
+                <dt class="col-sm-3">Follow-up</dt><dd class="col-sm-9">@(Model.FollowUpDate?.ToString("yyyy-MM-dd") ?? "-")</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Medicines</div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>#</th><th>Medicine</th><th>Strength</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Instructions</th></tr></thead>
+                    <tbody>
+                    @if (Model.Details.Count == 0) { <tr><td colspan="7" class="text-muted">No medicines.</td></tr> }
+                    else { var i=1; foreach (var d in Model.Details) { <tr><td>@i</td><td>@d.MedicineName</td><td>@(d.Strength ?? "-")</td><td>@(d.Dosage ?? "-")</td><td>@(d.Frequency ?? "-")</td><td>@(d.Duration ?? "-")</td><td>@(d.Instructions ?? "-")</td></tr> i++; } }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

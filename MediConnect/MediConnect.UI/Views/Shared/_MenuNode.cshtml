@@ -1,0 +1,61 @@
+@model MediConnect.UI.Models.MenuNodeModel
+@{
+    var menu = Model.Menu;
+    var hasChildren = menu.Children.Count > 0;
+    var isActive = Model.Sidebar.IsActive(menu);
+    var hasIcon = !string.IsNullOrWhiteSpace(menu.Icon);
+    var collapseId = $"sidebar-menu-{menu.MenuId}";
+}
+
+<li class="sidebar-item depth-@Model.Depth @(hasChildren ? "has-children" : string.Empty)">
+    @if (hasChildren)
+    {
+        <button type="button"
+                class="sidebar-link sidebar-toggle @(isActive ? "active" : string.Empty)"
+                data-bs-toggle="collapse"
+                data-bs-target="#@collapseId"
+                aria-expanded="@(isActive ? "true" : "false")"
+                aria-controls="@collapseId">
+            @if (hasIcon)
+            {
+                <i class="@menu.Icon sidebar-icon" aria-hidden="true"></i>
+            }
+            else
+            {
+                <i class="bi bi-dot sidebar-icon" aria-hidden="true"></i>
+            }
+            <span class="sidebar-label">@menu.MenuName</span>
+            <i class="bi bi-chevron-down sidebar-chevron" aria-hidden="true"></i>
+        </button>
+        <div class="collapse @(isActive ? "show" : string.Empty)" id="@collapseId">
+            <ul class="sidebar-submenu">
+                @foreach (var child in menu.Children)
+                {
+                    @await Html.PartialAsync("_MenuNode", new MediConnect.UI.Models.MenuNodeModel
+                    {
+                        Menu = child,
+                        Sidebar = Model.Sidebar,
+                        Depth = Model.Depth + 1
+                    })
+                }
+            </ul>
+        </div>
+    }
+    else
+    {
+        var href = string.IsNullOrWhiteSpace(menu.MenuUrl) ? "#" : menu.MenuUrl;
+        <a class="sidebar-link @(isActive ? "active" : string.Empty)"
+           href="@href"
+           title="@menu.MenuName">
+            @if (hasIcon)
+            {
+                <i class="@menu.Icon sidebar-icon" aria-hidden="true"></i>
+            }
+            else
+            {
+                <i class="bi bi-dot sidebar-icon" aria-hidden="true"></i>
+            }
+            <span class="sidebar-label">@menu.MenuName</span>
+        </a>
+    }
+</li>

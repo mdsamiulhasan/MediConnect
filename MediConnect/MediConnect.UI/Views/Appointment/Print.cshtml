@@ -1,0 +1,240 @@
+@model List<MediConnect.UI.Models.Appointment.AppointmentVM>
+@{
+    Layout = null;
+    var filterLabel = (ViewBag.FilterLabel as string) ?? "Today";
+    var search = (ViewBag.Search as string) ?? string.Empty;
+    var printedAt = (ViewBag.PrintedAt as string) ?? string.Empty;
+    var totalCount = Model?.Count ?? 0;
+    var autoPrint = string.Equals(Context.Request.Query["autoprint"], "true", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediConnect Appointments - @filterLabel</title>
+    <style>
+        @@page {
+            size: A4 landscape;
+            margin: 10mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+            color: #111827;
+            font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            padding: 16px 18px 24px;
+        }
+
+        .print-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .print-toolbar button {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #111827;
+            border-radius: 6px;
+            padding: 7px 14px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .print-toolbar button.primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .report-header {
+            margin-bottom: 12px;
+        }
+
+        .report-header h1 {
+            margin: 0 0 5px;
+            font-size: 20px;
+            line-height: 1.25;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .report-meta {
+            color: #4b5563;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .report-meta strong {
+            color: #1f2937;
+        }
+
+        table.appointments-print-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        table.appointments-print-table thead {
+            display: table-header-group;
+        }
+
+        table.appointments-print-table tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        table.appointments-print-table th,
+        table.appointments-print-table td {
+            border: 1px solid #9ca3af;
+            padding: 5px 6px;
+            font-size: 10px;
+            line-height: 1.35;
+            text-align: left;
+            vertical-align: top;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        table.appointments-print-table th {
+            background: #eef2f7;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        table.appointments-print-table tbody tr:nth-child(even) td {
+            background: #fafafa;
+        }
+
+        .status-cell {
+            font-weight: 600;
+        }
+
+        .empty-state {
+            border: 1px solid #d1d5db;
+            padding: 26px;
+            text-align: center;
+            color: #4b5563;
+            font-size: 13px;
+        }
+
+        .report-footer {
+            margin-top: 10px;
+            color: #6b7280;
+            font-size: 10px;
+            text-align: right;
+        }
+
+        @@media print {
+            body {
+                padding: 0;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        @@media screen and (max-width: 767.98px) {
+            body {
+                padding: 10px;
+                overflow-x: auto;
+            }
+
+            table.appointments-print-table {
+                min-width: 760px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <button type="button" class="primary" onclick="window.print()">Print</button>
+        <button type="button" onclick="window.close()">Close</button>
+    </div>
+
+    <header class="report-header">
+        <h1>MediConnect - Appointments</h1>
+        <div class="report-meta">
+            <strong>Filter:</strong> @filterLabel
+            &nbsp;|&nbsp;
+            <strong>Total:</strong> @totalCount
+            &nbsp;|&nbsp;
+            <strong>Printed:</strong> @printedAt
+        </div>
+    </header>
+
+    @if (totalCount == 0)
+    {
+        <div class="empty-state">No appointments found for this filter.</div>
+    }
+    else
+    {
+        <table class="appointments-print-table">
+            <colgroup>
+                <col style="width: 16%;" />
+                <col style="width: 9%;" />
+                <col style="width: 7%;" />
+                <col style="width: 16%;" />
+                <col style="width: 16%;" />
+                <col style="width: 13%;" />
+                <col style="width: 13%;" />
+                <col style="width: 10%;" />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Doctor</th>
+                    <th>Patient</th>
+                    <th>Phone Number</th>
+                    <th>Chamber</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var a in Model!)
+            {
+                <tr>
+                    <td>@a.AppointmentNo</td>
+                    <td>@a.AppointmentDate.ToString("yyyy-MM-dd")</td>
+                    <td>@a.AppointmentTime.ToString(@"hh\:mm")</td>
+                    <td>@(a.DoctorName ?? $"#{a.DoctorId}")</td>
+                    <td>@(a.PatientName ?? $"#{a.PatientId}")</td>
+                    <td>@(a.PatientPhone ?? "-")</td>
+                    <td>@(a.ChamberName ?? $"#{a.ChamberId}")</td>
+                    <td class="status-cell">@a.AppointmentStatus</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+
+    <div class="report-footer">MediConnect appointment report</div>
+
+    @if (autoPrint)
+    {
+        <script>
+            window.addEventListener('load', function () {
+                window.setTimeout(function () {
+                    try { window.focus(); window.print(); } catch (e) { }
+                }, 200);
+            });
+        </script>
+    }
+</body>
+</html>

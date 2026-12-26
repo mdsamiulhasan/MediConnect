@@ -1,0 +1,164 @@
+@model MediConnect.UI.Models.DoctorContent.DoctorContentEditVM
+@{
+    ViewData["Title"] = "Edit Content";
+    var categories = ViewBag.Categories as List<MediConnect.UI.Models.DoctorContent.ContentCategoryVM> ?? new();
+    var blogCategories = ViewBag.BlogCategories as List<MediConnect.UI.Models.Blog.BlogCategoryVM> ?? new();
+}
+<div class="container py-4">
+    <h2 class="mb-3">Edit Content</h2>
+    <div class="card shadow-sm"><div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.ContentId" method="post" enctype="multipart/form-data" id="contentEditForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ContentId" />
+            <input type="hidden" asp-for="RowVersion" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="CategoryId" class="form-label">Category</label>
+                    <select asp-for="CategoryId" class="form-select">
+                        <option value="">-- None --</option>
+                        @foreach (var cat in categories)
+                        {
+                            <option value="@cat.CategoryId" selected="@(Model.CategoryId == cat.CategoryId)">@cat.CategoryName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ContentType" class="form-label">Content Type</label>
+                    <select asp-for="ContentType" class="form-select">
+                        <option>Article</option><option>Document</option><option>Image</option><option>Audio</option><option>Video</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Visibility" class="form-label"></label>
+                    <select asp-for="Visibility" class="form-select">
+                        <option>Public</option><option>Authenticated</option><option>Private</option><option>SelectedUser</option><option>SelectedRole</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ContentStatus" class="form-label">Status (read-only here; use Publish/Unpublish)</label>
+                    <input class="form-control" value="@Model.ContentStatus" disabled />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                </div>
+
+                <div class="col-12" id="blogFieldsCard">
+                    <div class="border rounded p-3 bg-light-subtle">
+                        <h3 class="h6 mb-3">Blog / Article Details</h3>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="BlogCategoryId" class="form-label">Blog Category</label>
+                                <select asp-for="BlogCategoryId" class="form-select">
+                                    <option value="">-- Select Blog Category --</option>
+                                    @foreach (var bc in blogCategories)
+                                    {
+                                        <option value="@bc.BlogCategoryId" selected="@(Model.BlogCategoryId == bc.BlogCategoryId)">@bc.CategoryName</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="SeoTitle" class="form-label">SEO Title</label>
+                                <input asp-for="SeoTitle" class="form-control" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="FeaturedImageAltText" class="form-label">Featured Image Alt Text</label>
+                                <input asp-for="FeaturedImageAltText" class="form-control" />
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Summary" class="form-label">Summary</label>
+                                <textarea asp-for="Summary" class="form-control" rows="2"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="SeoDescription" class="form-label">SEO Description</label>
+                                <textarea asp-for="SeoDescription" class="form-control" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="UploadFile" class="form-label">Add / Replace Media File</label>
+                    <input asp-for="UploadFile" type="file" class="form-control" id="uploadFileInput" />
+                    <span asp-validation-for="UploadFile" class="text-danger small d-block mt-1"></span>
+                    <div id="uploadFileClientError" class="text-danger small mt-1" style="display:none;"></div>
+                    <div class="form-text">Videos (MP4, WebM, MOV) up to 250 MB. Images up to 10 MB. Documents up to 20 MB.</div>
+                    <div class="mt-2 d-none" id="uploadProgressWrap">
+                        <div class="small text-muted mb-1"><span id="uploadProgressText">Uploading...</span> <span id="uploadProgressPct"></span></div>
+                        <div class="progress" style="height:8px;"><div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" style="width:100%"></div></div>
+                    </div>
+                </div>
+                <div class="col-md-4 d-flex align-items-end flex-wrap">
+                    <div class="form-check">
+                        <input asp-for="AllowDownload" class="form-check-input" />
+                        <label asp-for="AllowDownload" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a asp-action="Details" asp-route-id="@Model.ContentId" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div></div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const form = document.getElementById('contentEditForm');
+            const fileInput = document.getElementById('uploadFileInput');
+            const typeInput = document.getElementById('ContentType');
+            const errorEl = document.getElementById('uploadFileClientError');
+            const progressWrap = document.getElementById('uploadProgressWrap');
+            const progressText = document.getElementById('uploadProgressText');
+            const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+            if (!form || !fileInput) return;
+            function showError(msg) { errorEl.textContent = msg || ''; errorEl.style.display = msg ? 'block' : 'none'; }
+            function toggleBlogFields() {
+                const card = document.getElementById('blogFieldsCard');
+                if (!card) return;
+                const type = (typeInput && typeInput.value || '').toLowerCase();
+                card.style.display = type === 'article' ? '' : 'none';
+            }
+            if (typeInput) { typeInput.addEventListener('change', toggleBlogFields); toggleBlogFields(); }
+            function validateFile() {
+                showError('');
+                const file = fileInput.files && fileInput.files[0];
+                if (!file) return true;
+                const name = (file.name || '').toLowerCase();
+                const ext = name.includes('.') ? name.substring(name.lastIndexOf('.')) : '';
+                const type = (typeInput && typeInput.value || '').toLowerCase();
+                const videoExts = ['.mp4', '.webm', '.mov'];
+                const imageExts = ['.jpg', '.jpeg', '.png', '.gif', '.webp'];
+                if (type === 'video' || videoExts.includes(ext)) {
+                    if (!videoExts.includes(ext)) { showError('Only MP4, WebM and MOV video formats are allowed.'); return false; }
+                    if (file.size > 250 * 1024 * 1024) { showError('Video size cannot exceed 250 MB.'); return false; }
+                    return true;
+                }
+                if (imageExts.includes(ext)) { if (file.size > 10 * 1024 * 1024) { showError('Image size cannot exceed 10 MB.'); return false; } return true; }
+                if (file.size > 25 * 1024 * 1024) { showError('File size cannot exceed 25 MB.'); return false; }
+                return true;
+            }
+            fileInput.addEventListener('change', validateFile);
+            if (typeInput) typeInput.addEventListener('change', validateFile);
+            form.addEventListener('submit', function (e) {
+                if (!navigator.onLine) { e.preventDefault(); showError('Network error. Please check your connection.'); return; }
+                if (!validateFile()) { e.preventDefault(); fileInput.focus(); return; }
+                if (form.dataset.submitting === 'true') { e.preventDefault(); return; }
+                const file = fileInput.files && fileInput.files[0];
+                if (file && submitBtn) {
+                    form.dataset.submitting = 'true'; submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
+                    progressWrap.classList.remove('d-none');
+                    progressText.textContent = (typeInput && typeInput.value === 'Video') ? 'Uploading video...' : 'Uploading file...';
+                }
+            });
+        })();
+    </script>
+}

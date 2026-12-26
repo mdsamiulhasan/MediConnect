@@ -1,0 +1,280 @@
+﻿@inject MediConnect.UI.Services.UserSessionService UserSession
+@{
+    var isAuthenticated = UserSession.IsAuthenticated;
+    var fullName = UserSession.FullName;
+    var userName = UserSession.UserName;
+    var displayName = string.IsNullOrWhiteSpace(fullName) ? userName : fullName;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>@ViewData["Title"] - MediConnect</title>
+    @await RenderSectionAsync("Head", required: false)
+    <script>
+        (function () {
+            try {
+                var mode = localStorage.getItem('mediconnect.theme.mode') || 'light';
+                var color = localStorage.getItem('mediconnect.theme.color') || 'blue';
+                var validModes = { light: true, dark: true, blue: true };
+                if (!validModes[mode]) mode = 'light';
+                var validColors = { blue: true, green: true, purple: true, red: true, orange: true, cyan: true, teal: true, pink: true, indigo: true, amber: true, slate: true };
+                if (!validColors[color]) color = 'blue';
+                var root = document.documentElement;
+                root.setAttribute('data-theme', mode);
+                root.setAttribute('data-color', color);
+                root.style.colorScheme = (mode === 'dark') ? 'dark' : 'light';
+            } catch (e) { /* ignore */ }
+        })();
+    </script>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/MediConnect.UI.styles.css" asp-append-version="true" />
+</head>
+<body class="mc-app @(isAuthenticated ? "is-authenticated" : "is-anonymous")">
+    <header class="app-header">
+        <div class="app-header-inner">
+            @if (isAuthenticated)
+            {
+                <button class="btn sidebar-toggle-btn"
+                        id="sidebarToggle"
+                        type="button"
+                        aria-controls="appSidebar"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
+            }
+
+            <a class="app-brand" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-heart-pulse" aria-hidden="true"></i>
+                <span>MediConnect</span>
+            </a>
+
+            <div class="app-header-spacer"></div>
+
+            <nav class="app-public-nav d-flex gap-3 me-3" aria-label="Public navigation">
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <a asp-controller="PublicDoctors" asp-action="Index">Find a doctor</a>
+                <a asp-controller="Home" asp-action="Contact">Contact</a>
+            </nav>
+
+            <button class="btn app-public-nav-toggle"
+                    id="publicNavToggle"
+                    type="button"
+                    aria-controls="appPublicNavPanel"
+                    aria-expanded="false"
+                    aria-label="Open public menu">
+                <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
+            </button>
+
+            <div class="dropdown theme-settings-wrap me-2">
+                <button class="theme-settings-btn dropdown-toggle" type="button" id="themeSettingsMenu" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Appearance settings" title="Appearance settings">
+                    <i class="bi bi-palette2" aria-hidden="true"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end theme-settings-menu" aria-labelledby="themeSettingsMenu">
+                    <div class="theme-settings-title">Appearance</div>
+                    <div class="theme-settings-subtitle">Choose a premium MediConnect theme.</div>
+
+                    <span class="theme-section-label">Appearance mode</span>
+                    <div class="theme-preview-grid" role="group" aria-label="Appearance mode">
+                        <button type="button" class="theme-preview-card" data-theme-mode-option="light" aria-pressed="false" aria-label="Clean Medical Light">
+                            <span class="theme-preview-top">
+                                <span class="theme-preview-icon light"><i class="bi bi-sun-fill" aria-hidden="true"></i></span>
+                                <span class="theme-preview-check" aria-hidden="true"><i class="bi bi-check2"></i></span>
+                            </span>
+                            <span class="theme-preview-mock light" aria-hidden="true">
+                                <span class="mock-nav"></span>
+                                <span class="mock-body">
+                                    <span class="mock-side"></span>
+                                    <span class="mock-main">
+                                        <span class="mock-card"></span>
+                                        <span class="mock-card"></span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="theme-preview-name">Clean Medical Light</span>
+                            <span class="theme-preview-desc">Bright, clean, clinical</span>
+                        </button>
+                        <button type="button" class="theme-preview-card" data-theme-mode-option="dark" aria-pressed="false" aria-label="Midnight Medical Dark">
+                            <span class="theme-preview-top">
+                                <span class="theme-preview-icon dark"><i class="bi bi-moon-stars-fill" aria-hidden="true"></i></span>
+                                <span class="theme-preview-check" aria-hidden="true"><i class="bi bi-check2"></i></span>
+                            </span>
+                            <span class="theme-preview-mock dark" aria-hidden="true">
+                                <span class="mock-nav"></span>
+                                <span class="mock-body">
+                                    <span class="mock-side"></span>
+                                    <span class="mock-main">
+                                        <span class="mock-card"></span>
+                                        <span class="mock-card"></span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="theme-preview-name">Midnight Medical Dark</span>
+                            <span class="theme-preview-desc">Elegant, calm, premium</span>
+                        </button>
+                        <button type="button" class="theme-preview-card" data-theme-mode-option="blue" aria-pressed="false" aria-label="Ocean Medical Blue">
+                            <span class="theme-preview-top">
+                                <span class="theme-preview-icon blue"><i class="bi bi-droplet-fill" aria-hidden="true"></i></span>
+                                <span class="theme-preview-check" aria-hidden="true"><i class="bi bi-check2"></i></span>
+                            </span>
+                            <span class="theme-preview-mock blue" aria-hidden="true">
+                                <span class="mock-nav"></span>
+                                <span class="mock-body">
+                                    <span class="mock-side"></span>
+                                    <span class="mock-main">
+                                        <span class="mock-card"></span>
+                                        <span class="mock-card"></span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="theme-preview-name">Ocean Medical Blue</span>
+                            <span class="theme-preview-desc">Cool, fresh, professional</span>
+                        </button>
+                    </div>
+
+                    <span class="theme-section-label">Accent color</span>
+                    <div class="theme-color-grid" role="radiogroup" aria-label="Accent color">
+                        <button type="button" class="theme-color-swatch theme-swatch-blue" data-theme-color-option="blue" title="Blue" aria-label="Blue" aria-pressed="false"></button>
+                        <button type="button" class="theme-color-swatch theme-swatch-green" data-theme-color-option="green" title="Green" aria-label="Green" aria-pressed="false"></button>
+                        <button type="button" class="theme-color-swatch theme-swatch-purple" data-theme-color-option="purple" title="Purple" aria-label="Purple" aria-pressed="false"></button>
+                        <button type="button" class="theme-color-swatch theme-swatch-red" data-theme-color-option="red" title="Red" aria-label="Red" aria-pressed="false"></button>
+                        <button type="button" class="theme-color-swatch theme-swatch-orange" data-theme-color-option="orange" title="Orange" aria-label="Orange" aria-pressed="false"></button>
+                        <button type="button" class="theme-color-swatch theme-swatch-cyan" data-theme-color-option="cyan" title="Cyan" aria-label="Cyan" aria-pressed="false"></button>
+                        <button type="button" class="theme-color-swatch theme-swatch-teal" data-theme-color-option="teal" title="Teal" aria-label="Teal" aria-pressed="false"></button>
+                        <button type="button" class="theme-color-swatch theme-swatch-pink" data-theme-color-option="pink" title="Pink" aria-label="Pink" aria-pressed="false"></button>
+                        <button type="button" class="theme-color-swatch theme-swatch-indigo" data-theme-color-option="indigo" title="Indigo" aria-label="Indigo" aria-pressed="false"></button>
+                        <button type="button" class="theme-color-swatch theme-swatch-amber" data-theme-color-option="amber" title="Amber" aria-label="Amber" aria-pressed="false"></button>
+                        <button type="button" class="theme-color-swatch theme-swatch-slate" data-theme-color-option="slate" title="Slate" aria-label="Slate" aria-pressed="false"></button>
+                    </div>
+
+                    <div class="theme-current-row">
+                        <span>Active: <strong data-theme-current-label>Clean Medical Light</strong></span>
+                        <button type="button" class="theme-reset-btn" data-theme-reset>Reset to default</button>
+                    </div>
+                </div>
+            </div>
+
+            @if (isAuthenticated)
+            {
+                <a class="btn btn-outline-primary btn-sm me-2 position-relative notification-bell-btn"
+                   asp-controller="Notifications" asp-action="Index"
+                   aria-label="Notifications" title="Notifications" id="notificationBellLink">
+                    <i class="bi bi-bell" aria-hidden="true"></i>
+                    <span class="visually-hidden">Notifications</span>
+                    <span id="notificationUnreadBadge"
+                          class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
+                          aria-live="polite">0</span>
+                </a>
+                <div class="app-user" title="@displayName">
+                    <i class="bi bi-person-circle" aria-hidden="true"></i>
+                    <span class="app-user-name">@displayName</span>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Sign out</button>
+                </form>
+            }
+            else
+            {
+                <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Login">Sign in</a>
+            }
+        </div>
+    </header>
+
+    <div class="app-public-nav-backdrop" id="publicNavBackdrop" aria-hidden="true"></div>
+    <nav class="app-public-nav-panel" id="appPublicNavPanel" aria-label="Public navigation menu" hidden>
+        <a asp-controller="Home" asp-action="Index"><i class="bi bi-house-door" aria-hidden="true"></i><span>Home</span></a>
+        <a asp-controller="PublicDoctors" asp-action="Index"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Find a doctor</span></a>
+        <a asp-controller="Home" asp-action="Contact"><i class="bi bi-envelope" aria-hidden="true"></i><span>Contact</span></a>
+    </nav>
+
+    <div class="app-body">
+        @if (isAuthenticated)
+        {
+            <aside class="app-sidebar" id="appSidebar">
+                @await Component.InvokeAsync("SidebarMenu")
+            </aside>
+            <div class="app-sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+        }
+
+        <main role="main" class="app-main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="app-footer">
+        <span>&copy; 2026 MediConnect</span>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/theme-manager.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            if (window.MediConnectThemeManager) {
+                window.MediConnectThemeManager.init();
+            }
+        })();
+    </script>
+    @if (isAuthenticated)
+    {
+        <script>
+            (function () {
+                var badge = document.getElementById('notificationUnreadBadge');
+                if (!badge) return;
+
+                var inFlight = false;
+                var timerId = null;
+
+                function renderCount(count) {
+                    var n = Number(count);
+                    if (!isFinite(n) || n <= 0) {
+                        badge.textContent = '0';
+                        badge.classList.add('d-none');
+                        badge.setAttribute('aria-label', 'No unread notifications');
+                        return;
+                    }
+                    badge.textContent = n > 99 ? '99+' : String(Math.floor(n));
+                    badge.classList.remove('d-none');
+                    badge.setAttribute('aria-label', (n > 99 ? '99 plus' : Math.floor(n)) + ' unread notifications');
+                }
+
+                async function refreshUnreadCount() {
+                    if (inFlight) return;
+                    inFlight = true;
+                    try {
+                        var res = await fetch('/Notifications/UnreadCount', {
+                            method: 'GET',
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                            credentials: 'same-origin',
+                            cache: 'no-store'
+                        });
+                        if (!res.ok) return;
+                        var data = await res.json();
+                        renderCount(data && typeof data.unreadCount !== 'undefined' ? data.unreadCount : 0);
+                    } catch (e) {
+                        // keep existing badge state on transient errors
+                    } finally {
+                        inFlight = false;
+                    }
+                }
+
+                window.MediConnectNotifications = window.MediConnectNotifications || {};
+                window.MediConnectNotifications.refreshUnreadCount = refreshUnreadCount;
+                window.MediConnectNotifications.renderUnreadCount = renderCount;
+
+                refreshUnreadCount();
+                timerId = window.setInterval(refreshUnreadCount, 30000);
+                window.addEventListener('beforeunload', function () { if (timerId) window.clearInterval(timerId); });
+            })();
+        </script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,151 @@
+@model MediConnect.UI.Models.Doctor.DoctorProfileEditVM
+@{
+    ViewData["Title"] = "Edit Doctor Profile";
+}
+<div class="container py-4">
+    <h2 class="mb-3">Edit Doctor Profile</h2>
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success shadow-sm">@TempData["SuccessMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger shadow-sm">@TempData["ErrorMessage"]</div> }
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Edit" asp-route-id="@Model.DoctorId" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="DoctorId" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Slug" class="form-label"></label>
+                        <input asp-for="Slug" class="form-control" />
+                        <span asp-validation-for="Slug" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Designation" class="form-label"></label>
+                        <input asp-for="Designation" class="form-control" />
+                        <span asp-validation-for="Designation" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PrimarySpecialty" class="form-label"></label>
+                        <input asp-for="PrimarySpecialty" class="form-control" />
+                        <span asp-validation-for="PrimarySpecialty" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="WebsiteUrl" class="form-label"></label>
+                        <input asp-for="WebsiteUrl" class="form-control" />
+                        <span asp-validation-for="WebsiteUrl" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FacebookUrl" class="form-label"></label>
+                        <input asp-for="FacebookUrl" class="form-control" />
+                        <span asp-validation-for="FacebookUrl" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="LinkedInUrl" class="form-label"></label>
+                        <input asp-for="LinkedInUrl" class="form-control" />
+                        <span asp-validation-for="LinkedInUrl" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ProfileImageFile" class="form-label">Profile Image</label>
+                        <div class="mb-2">
+                            <img id="profilePreview" src="@(string.IsNullOrWhiteSpace(Model.ProfileImagePath) ? "" : Model.ProfileImagePath)" alt="Profile image" class="img-thumbnail @(string.IsNullOrWhiteSpace(Model.ProfileImagePath) ? "d-none" : "")" style="width:120px;height:120px;object-fit:cover;" />
+                            <div id="profilePreviewEmpty" class="small text-muted @(string.IsNullOrWhiteSpace(Model.ProfileImagePath) ? "" : "d-none")">No image selected.</div>
+                        </div>
+                        <input asp-for="ProfileImageFile" type="file" class="form-control js-image-input" data-preview="profilePreview" data-empty="profilePreviewEmpty" accept=".jpg,.jpeg,.png,.webp,image/*" />
+                        <div class="form-text">Upload a new image to replace the current one.</div>
+                        <input type="hidden" asp-for="ProfileImagePath" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SignatureImageFile" class="form-label">Signature Image</label>
+                        <div class="mb-2">
+                            <img id="signaturePreview" src="@(string.IsNullOrWhiteSpace(Model.SignatureImagePath) ? "" : Model.SignatureImagePath)" alt="Signature image" class="img-thumbnail @(string.IsNullOrWhiteSpace(Model.SignatureImagePath) ? "d-none" : "")" style="max-width:220px;max-height:120px;object-fit:contain;background:#fff;" />
+                            <div id="signaturePreviewEmpty" class="small text-muted @(string.IsNullOrWhiteSpace(Model.SignatureImagePath) ? "" : "d-none")">No image selected.</div>
+                        </div>
+                        <input asp-for="SignatureImageFile" type="file" class="form-control js-image-input" data-preview="signaturePreview" data-empty="signaturePreviewEmpty" accept=".jpg,.jpeg,.png,.webp,image/*" />
+                        <div class="form-text">Upload a new image to replace the current one.</div>
+                        <input type="hidden" asp-for="SignatureImagePath" />
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="ShortIntroduction" class="form-label"></label>
+                        <textarea asp-for="ShortIntroduction" class="form-control" rows="2" placeholder="Short intro shown on home page hero/about"></textarea>
+                        <span asp-validation-for="ShortIntroduction" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="YearsOfExperience" class="form-label"></label>
+                        <input asp-for="YearsOfExperience" class="form-control" type="number" min="0" max="80" />
+                        <span asp-validation-for="YearsOfExperience" class="text-danger"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Biography" class="form-label">About Me / Biography</label>
+                        <textarea asp-for="Biography" class="form-control" rows="5" placeholder="Full biography shown on the public home page"></textarea>
+                        <span asp-validation-for="Biography" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="AboutImageFile" class="form-label">About Section Image</label>
+                        <div class="mb-2">
+                            <img id="aboutPreview" src="@(string.IsNullOrWhiteSpace(Model.AboutImagePath) ? "" : Model.AboutImagePath)" alt="About image" class="img-thumbnail @(string.IsNullOrWhiteSpace(Model.AboutImagePath) ? "d-none" : "")" style="width:160px;height:120px;object-fit:cover;" />
+                            <div id="aboutPreviewEmpty" class="small text-muted @(string.IsNullOrWhiteSpace(Model.AboutImagePath) ? "" : "d-none")">No image selected.</div>
+                        </div>
+                        <input asp-for="AboutImageFile" type="file" class="form-control js-image-input" data-preview="aboutPreview" data-empty="aboutPreviewEmpty" accept=".jpg,.jpeg,.png,.webp,image/*" />
+                        <div class="form-text">Upload a new image to replace the current one.</div>
+                        <input type="hidden" asp-for="AboutImagePath" />
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check mt-4">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label"></label>
+                        </div>
+                        <small class="text-muted">Super Admin only (API enforced).</small>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check mt-4">
+                            <input asp-for="IsPublic" class="form-check-input" />
+                            <label asp-for="IsPublic" class="form-check-label">Show on Public Website</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2 flex-wrap">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a asp-action="Details" asp-route-id="@Model.DoctorId" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            document.querySelectorAll('.js-image-input').forEach(function (input) {
+                input.addEventListener('change', function () {
+                    var file = input.files && input.files[0];
+                    var preview = document.getElementById(input.dataset.preview);
+                    var empty = document.getElementById(input.dataset.empty);
+                    if (!preview) return;
+                    if (file) {
+                        var url = URL.createObjectURL(file);
+                        preview.src = url;
+                        preview.classList.remove('d-none');
+                        if (empty) empty.classList.add('d-none');
+                        preview.onload = function () { URL.revokeObjectURL(url); };
+                    }
+                });
+            });
+        })();
+    </script>
+}

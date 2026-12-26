@@ -1,0 +1,77 @@
+@model MediConnect.UI.Models.Appointment.PublicAppointmentRequestVM
+@{
+    ViewData["Title"] = "Book Appointment";
+    var doctors = ViewBag.PublicDoctors as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new();
+}
+<div class="container py-5" style="max-width: 900px;">
+    <div class="text-center mb-4">
+        <span class="badge text-bg-light border text-primary px-3 py-2 mb-3">Appointment</span>
+        <h1 class="display-6 fw-bold mb-2">Book an Appointment</h1>
+        <p class="text-muted mb-0">Fill out the form below and we will contact you to confirm your appointment.</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success shadow-sm border-0 mb-4">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                {
+                    <div class="alert alert-danger border-0 mb-4"><div asp-validation-summary="ModelOnly"></div></div>
+                }
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="DoctorId" class="form-label fw-medium">Doctor</label>
+                        <select asp-for="DoctorId" class="form-select" asp-items="doctors">
+                            <option value="">-- Select doctor (optional) --</option>
+                        </select>
+                        <span asp-validation-for="DoctorId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label fw-medium">Patient Name <span class="text-danger">*</span></label>
+                        <input asp-for="Name" class="form-control" placeholder="Full name" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label fw-medium">Phone Number <span class="text-danger">*</span></label>
+                        <input asp-for="Phone" class="form-control" placeholder="+880 1XXX-XXXXXX" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="AppointmentDate" class="form-label fw-medium">Appointment Date <span class="text-danger">*</span></label>
+                        <input asp-for="AppointmentDate" class="form-control" type="date" />
+                        <span asp-validation-for="AppointmentDate" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PreferredTime" class="form-label fw-medium">Preferred Time <span class="text-danger">*</span></label>
+                        <select asp-for="PreferredTime" class="form-select">
+                            <option value="">Select a time</option>
+                            <option>5:00 PM - 6:00 PM</option>
+                            <option>6:00 PM - 7:00 PM</option>
+                            <option>7:00 PM - 8:00 PM</option>
+                            <option>8:00 PM - 9:00 PM</option>
+                        </select>
+                        <span asp-validation-for="PreferredTime" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Problem" class="form-label fw-medium">Problem (optional)</label>
+                        <textarea asp-for="Problem" class="form-control" rows="4" placeholder="Briefly describe your concern"></textarea>
+                        <span asp-validation-for="Problem" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-calendar-check me-1"></i>Submit Request</button>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Back to Home</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

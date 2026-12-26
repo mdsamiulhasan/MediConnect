@@ -1,0 +1,101 @@
+@model MediConnect.UI.Models.Prescription.CreatePrescriptionVM
+@{
+    ViewData["Title"] = "New Prescription";
+    var doctors = ViewBag.Doctors as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new();
+    var patients = ViewBag.Patients as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new();
+}
+<div class="container-fluid py-4" style="max-width: 1250px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb mb-2"><li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Prescriptions</a></li><li class="breadcrumb-item active">Create</li></ol></nav>
+            <h1 class="h3 mb-1 fw-semibold">New Prescription</h1>
+            <p class="text-muted mb-0">Create a prescription with diagnosis, advice, and medicine details.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Prescriptions</a>
+    </div>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+        {
+            <div class="alert alert-danger shadow-sm border-0 mb-4"><div asp-validation-summary="ModelOnly"></div></div>
+        }
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <span class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px;"><i class="bi bi-file-medical fs-5"></i></span>
+                    <div><h2 class="h5 mb-0">Prescription Info</h2><p class="text-muted small mb-0">Doctor, patient, and clinical notes.</p></div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="DoctorId" class="form-label fw-medium">Doctor <span class="text-danger">*</span></label>
+                        <select asp-for="DoctorId" class="form-select" asp-items="doctors"><option value="">-- Select doctor --</option></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="PatientId" class="form-label fw-medium">Patient <span class="text-danger">*</span></label>
+                        <select asp-for="PatientId" class="form-select" asp-items="patients"><option value="">-- Select patient --</option></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="PrescriptionDate" class="form-label fw-medium">Prescription Date</label>
+                        <input asp-for="PrescriptionDate" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Diagnosis" class="form-label fw-medium">Diagnosis</label>
+                        <textarea asp-for="Diagnosis" class="form-control" rows="3" placeholder="Diagnosis / clinical findings"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Advice" class="form-label fw-medium">Advice</label>
+                        <textarea asp-for="Advice" class="form-control" rows="3" placeholder="Advice / instructions for patient"></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="FollowUpDate" class="form-label fw-medium">Follow-up Date</label>
+                        <input asp-for="FollowUpDate" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="AppointmentId" class="form-label fw-medium">Appointment ID (optional)</label>
+                        <input asp-for="AppointmentId" class="form-control" placeholder="Linked appointment ID" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h2 class="h5 mb-0">Medicines</h2>
+                    <p class="text-muted small mb-0">Fill the rows you need (blank rows are ignored).</p>
+                </div>
+                <span class="badge text-bg-light">Rx</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light"><tr><th style="min-width:180px;">Medicine</th><th>Strength</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th style="min-width:180px;">Instructions</th></tr></thead>
+                        <tbody>
+                        @for (var i = 0; i < Model.Details.Count; i++)
+                        {
+                            <tr>
+                                <td><input name="Details[@i].MedicineName" value="@Model.Details[i].MedicineName" class="form-control form-control-sm" placeholder="Medicine name" /></td>
+                                <td><input name="Details[@i].Strength" value="@Model.Details[i].Strength" class="form-control form-control-sm" placeholder="e.g. 500mg" /></td>
+                                <td><input name="Details[@i].Dosage" value="@Model.Details[i].Dosage" class="form-control form-control-sm" placeholder="e.g. 1 tab" /></td>
+                                <td><input name="Details[@i].Frequency" value="@Model.Details[i].Frequency" class="form-control form-control-sm" placeholder="e.g. 1+0+1" /></td>
+                                <td><input name="Details[@i].Duration" value="@Model.Details[i].Duration" class="form-control form-control-sm" placeholder="e.g. 7 days" /></td>
+                                <td><input name="Details[@i].Instructions" value="@Model.Details[i].Instructions" class="form-control form-control-sm" placeholder="After meal" /></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+            <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check2-circle me-1"></i>Save Prescription</button>
+            <a asp-action="Index" class="btn btn-light border btn-lg">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

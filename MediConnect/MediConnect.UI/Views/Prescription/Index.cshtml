@@ -1,0 +1,51 @@
+@model List<MediConnect.UI.Models.Prescription.PrescriptionVM>
+@{ ViewData["Title"] = "Prescriptions"; }
+<div class="container-fluid py-4" style="max-width: 1500px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-semibold">Prescriptions</h1>
+            <p class="text-muted mb-0">Create and review prescriptions for patients.</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>New Prescription</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success shadow-sm border-0">@TempData["SuccessMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger shadow-sm border-0">@TempData["ErrorMessage"]</div> }
+    @if (ViewBag.ErrorMessage != null) { <div class="alert alert-warning shadow-sm border-0">@ViewBag.ErrorMessage</div> }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            @if (Model == null || Model.Count == 0)
+            {
+                <div class="p-5 text-center">
+                    <i class="bi bi-file-medical display-6 text-muted"></i>
+                    <h2 class="h6 mt-3 mb-1">No prescriptions found</h2>
+                    <p class="text-muted mb-0">Create a prescription to get started.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr><th class="ps-4">No.</th><th>Date</th><th>Doctor</th><th>Patient</th><th>Diagnosis</th><th class="text-end pe-4">Action</th></tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var p in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-medium">@p.PrescriptionNo</td>
+                                <td>@p.PrescriptionDate.ToString("yyyy-MM-dd")</td>
+                                <td>@(p.DoctorName ?? ("#"+p.DoctorId))</td>
+                                <td>@(p.PatientName ?? ("#"+p.PatientId))</td>
+                                <td>@(string.IsNullOrWhiteSpace(p.Diagnosis) ? "-" : (p.Diagnosis.Length > 70 ? p.Diagnosis.Substring(0,70)+"..." : p.Diagnosis))</td>
+                                <td class="text-end pe-4"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@p.PrescriptionId">View</a></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

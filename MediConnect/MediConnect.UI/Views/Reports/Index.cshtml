@@ -1,0 +1,64 @@
+@{ ViewData["Title"] = "Reports"; }
+<div class="container-fluid py-4" style="max-width: 1100px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-semibold">Reports</h1>
+            <p class="text-muted mb-0">Export system reports by date range. Access is controlled by report permissions.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <span class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px;"><i class="bi bi-file-earmark-bar-graph fs-5"></i></span>
+                        <div><h2 class="h5 mb-0">Export Report</h2><p class="text-muted small mb-0">Choose a period and download a CSV report.</p></div>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Export" method="get" class="row g-3">
+                        <div class="col-md-6">
+                            <label for="preset" class="form-label fw-medium">Period</label>
+                            <select id="preset" name="preset" class="form-select">
+                                <option value="last30">Last 30 days</option>
+                                <option value="today">Today</option>
+                                <option value="yesterday">Yesterday</option>
+                                <option value="last7">Last 7 days</option>
+                                <option value="thisMonth">This month</option>
+                                <option value="previousMonth">Previous month</option>
+                                <option value="thisYear">This year</option>
+                                <option value="custom">Custom range</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="from" class="form-label fw-medium">From</label>
+                            <input id="from" name="from" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label for="to" class="form-label fw-medium">To</label>
+                            <input id="to" name="to" type="date" class="form-control" />
+                        </div>
+                        <div class="col-12">
+                            <button class="btn btn-primary"><i class="bi bi-download me-1"></i>Download CSV</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h6 fw-semibold mb-3">Included in report</h2>
+                    <ul class="text-muted small mb-0 ps-3">
+                        <li class="mb-2">User totals</li>
+                        <li class="mb-2">Doctor totals</li>
+                        <li class="mb-2">Patient totals</li>
+                        <li class="mb-2">Appointment totals</li>
+                        <li class="mb-0">Content totals</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

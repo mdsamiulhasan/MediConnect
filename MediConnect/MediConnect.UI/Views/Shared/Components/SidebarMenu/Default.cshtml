@@ -1,0 +1,49 @@
+@model MediConnect.UI.Models.SidebarMenuModel
+
+<nav class="sidebar-nav" aria-label="Main navigation">
+    <div class="sidebar-heading">Navigation</div>
+
+    @if (!Model.IsAuthenticated)
+    {
+        <div class="sidebar-empty">
+            <i class="bi bi-lock" aria-hidden="true"></i>
+            <p>Sign in to see your navigation.</p>
+            <a class="btn btn-sm btn-primary" asp-controller="Account" asp-action="Login">Sign in</a>
+        </div>
+    }
+    else if (Model.IsForbidden)
+    {
+        <div class="sidebar-empty sidebar-empty-warning">
+            <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+            <p>@Model.ErrorMessage</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="sidebar-empty sidebar-empty-warning">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <p>@Model.ErrorMessage</p>
+        </div>
+    }
+    else if (Model.Menus.Count == 0)
+    {
+        <div class="sidebar-empty">
+            <i class="bi bi-grid" aria-hidden="true"></i>
+            <p>No menus are assigned to your role yet.</p>
+        </div>
+    }
+    else
+    {
+        <ul class="sidebar-menu">
+            @foreach (var menu in Model.Menus)
+            {
+                @await Html.PartialAsync("_MenuNode", new MediConnect.UI.Models.MenuNodeModel
+                {
+                    Menu = menu,
+                    Sidebar = Model,
+                    Depth = 0
+                })
+            }
+        </ul>
+    }
+</nav>

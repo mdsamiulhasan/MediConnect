@@ -1,0 +1,37 @@
+﻿@model MediConnect.UI.Models.DoctorContent.DoctorContentEditVM
+@using MediConnect.UI.Models.Blog
+@{
+    ViewData["Title"] = "Edit Blog Article";
+    var blogCategories = ViewBag.BlogCategories as List<BlogCategoryVM> ?? new();
+}
+<div class="container-fluid py-4" style="max-width:1100px;">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+    <div><h1 class="h3 mb-1 fw-semibold">Edit Blog Article</h1><p class="text-muted mb-0">Update article content, SEO and publication status.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.ContentId">Back</a>
+  </div>
+  <div class="card border-0 shadow-sm"><div class="card-body p-4">
+    <form asp-action="Edit" asp-route-id="@Model.ContentId" method="post" enctype="multipart/form-data">
+      @Html.AntiForgeryToken()
+      <input type="hidden" asp-for="ContentId" />
+      <input type="hidden" asp-for="CategoryId" />
+      <input type="hidden" asp-for="RowVersion" />
+      <input type="hidden" asp-for="ContentType" value="Article" />
+      <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+      <div class="row g-3">
+        <div class="col-md-8"><label asp-for="Title" class="form-label fw-medium">Title <span class="text-danger">*</span></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="BlogCategoryId" class="form-label fw-medium">Blog Category</label>
+          <select asp-for="BlogCategoryId" class="form-select"><option value="">-- Select --</option>@foreach(var c in blogCategories){ if(Model.BlogCategoryId==c.BlogCategoryId){<option value="@c.BlogCategoryId" selected>@c.CategoryName</option>} else {<option value="@c.BlogCategoryId">@c.CategoryName</option>} }</select></div>
+        <div class="col-12"><label asp-for="Summary" class="form-label fw-medium">Summary</label><textarea asp-for="Summary" class="form-control" rows="2"></textarea></div>
+        <div class="col-12"><label asp-for="Description" class="form-label fw-medium">Content / Body <span class="text-danger">*</span></label><textarea asp-for="Description" class="form-control" rows="12"></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+        <div class="col-md-6"><label asp-for="SeoTitle" class="form-label fw-medium">SEO Title</label><input asp-for="SeoTitle" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="FeaturedImageAltText" class="form-label fw-medium">Featured Image Alt Text</label><input asp-for="FeaturedImageAltText" class="form-control" /></div>
+        <div class="col-12"><label asp-for="SeoDescription" class="form-label fw-medium">SEO Description</label><textarea asp-for="SeoDescription" class="form-control" rows="2"></textarea></div>
+        <div class="col-md-6"><label asp-for="UploadFile" class="form-label fw-medium">Replace Featured Image (optional)</label><input asp-for="UploadFile" type="file" class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp" /></div>
+        <div class="col-md-3"><label asp-for="Visibility" class="form-label fw-medium">Visibility</label><select asp-for="Visibility" class="form-select"><option value="Public">Public</option><option value="Internal">Internal</option><option value="Restricted">Restricted</option></select></div>
+        <div class="col-md-3"><label asp-for="ContentStatus" class="form-label fw-medium">Status</label><select asp-for="ContentStatus" class="form-select"><option value="Draft">Draft</option><option value="Published">Published</option><option value="Pending">Pending</option><option value="Archived">Archived</option></select></div>
+      </div>
+      <div class="mt-4 d-flex gap-2 flex-wrap"><button type="submit" class="btn btn-primary">Save Changes</button><a asp-action="Details" asp-route-id="@Model.ContentId" class="btn btn-outline-secondary">Cancel</a></div>
+    </form>
+  </div></div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,269 @@
+﻿@model MediConnect.UI.Models.Dashboard.DashboardPageVM
+@using System.Text.Json
+@inject MediConnect.UI.Services.UserSessionService UserSession
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var overview = Model.Overview;
+    var chartData = overview == null ? "{}" : JsonSerializer.Serialize(new
+    {
+        appointments = overview.AppointmentOverview,
+        monthly = overview.MonthlyAppointments,
+        users = overview.UserDistribution,
+        contents = overview.ContentDistribution
+    }, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+}
+
+<div class="container-fluid dashboard-page py-4">
+    <div class="dashboard-heading d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="dashboard-eyebrow">MEDICONNECT ADMINISTRATION</div>
+            <h1 class="h2 mb-1">Admin Dashboard</h1>
+            <p class="text-muted mb-0">Welcome, @(!string.IsNullOrWhiteSpace(UserSession.FullName) ? UserSession.FullName : UserSession.UserName). Today is @DateTime.Today.ToString("MMMM d, yyyy"); showing @Model.DateFrom.ToString("MMM d, yyyy") â€“ @Model.DateTo.ToString("MMM d, yyyy").</p>
+        </div>
+        <form asp-controller="Dashboard" asp-action="Index" method="get" class="dashboard-filter card card-body">
+            <label class="form-label small fw-semibold mb-1" for="period">Date filter</label>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+                <select class="form-select form-select-sm" id="period" name="period">
+                    <option value="today" selected="@(Model.Period == "today")">Today</option>
+                    <option value="last7" selected="@(Model.Period == "last7")">Last 7 days</option>
+                    <option value="last30" selected="@(Model.Period == "last30")">Last 30 days</option>
+                    <option value="thisMonth" selected="@(Model.Period == "thisMonth")">This month</option>
+                    <option value="thisYear" selected="@(Model.Period == "thisYear")">This year</option>
+                    <option value="custom" selected="@(Model.Period == "custom")">Custom range</option>
+                </select>
+                <button class="btn btn-primary btn-sm text-nowrap" type="submit" id="refreshDashboard">
+                    <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Refresh
+                </button>
+            </div>
+            <div class="dashboard-custom-range mt-2 @(Model.Period == "custom" ? "" : "d-none")" id="customRange">
+                <label class="visually-hidden" for="from">Start date</label>
+                <input class="form-control form-control-sm" type="date" id="from" name="from" value="@Model.DateFrom.ToString("yyyy-MM-dd")" />
+                <label class="visually-hidden" for="to">End date</label>
+                <input class="form-control form-control-sm" type="date" id="to" name="to" value="@Model.DateTo.ToString("yyyy-MM-dd")" />
+            </div>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-warning d-flex align-items-center gap-2 flex-wrap" role="alert">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>@Model.ErrorMessage</span>
+        </div>
+    }
+
+    @if (overview == null)
+    {
+        <div class="dashboard-empty card card-body text-center py-5">
+            <i class="bi bi-bar-chart-line display-5 text-muted" aria-hidden="true"></i>
+            <h2 class="h5 mt-3">Dashboard data is unavailable</h2>
+            <p class="text-muted mb-0">Please refresh in a moment. If the problem continues, contact your system administrator.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-2">
+                <div class="dashboard-stat-card stat-blue">
+                    <span class="dashboard-stat-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                    <span class="dashboard-stat-label">Users</span><strong>@overview.Users.TotalUsers.ToString("N0")</strong>
+                    <small>@overview.Users.ActiveUsers.ToString("N0") active Â· @overview.Users.InactiveUsers.ToString("N0") inactive</small>
+                </div>
+            </div>
+            <div class="col-6 col-xl-2">
+                <a class="dashboard-stat-card stat-teal" asp-controller="Doctor" asp-action="Index">
+                    <span class="dashboard-stat-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+                    <span class="dashboard-stat-label">Doctor profiles</span><strong>@overview.Doctors.TotalDoctorProfiles.ToString("N0")</strong>
+                    <small>@overview.Doctors.ActiveDoctors.ToString("N0") active Â· @overview.Doctors.InactiveDoctors.ToString("N0") inactive</small>
+                </a>
+            </div>
+            <div class="col-6 col-xl-2">
+                <a class="dashboard-stat-card stat-purple" asp-controller="Patient" asp-action="Index">
+                    <span class="dashboard-stat-icon"><i class="bi bi-person-heart" aria-hidden="true"></i></span>
+                    <span class="dashboard-stat-label">Patient records</span><strong>@overview.Patients.TotalPatients.ToString("N0")</strong>
+                    <small>@overview.Patients.ActivePatients.ToString("N0") active Â· @overview.Patients.InactivePatients.ToString("N0") inactive</small>
+                </a>
+            </div>
+            <div class="col-6 col-xl-2">
+                <div class="dashboard-stat-card stat-green">
+                    <span class="dashboard-stat-icon"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span>
+                    <span class="dashboard-stat-label">Confirmed appointments</span><strong>@overview.Appointments.ConfirmedAppointments.ToString("N0")</strong>
+                    <small>@overview.Appointments.TotalAppointments.ToString("N0") total · @overview.Appointments.UpcomingAppointments.ToString("N0") upcoming</small>
+                </div>
+            </div>
+            <div class="col-6 col-xl-2">
+                <a class="dashboard-stat-card stat-orange" asp-controller="AppointmentRequest" asp-action="Index">
+                    <span class="dashboard-stat-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+                    <span class="dashboard-stat-label">Pending requests</span><strong>@overview.Appointments.PendingAppointmentRequests.ToString("N0")</strong>
+                    <small>@overview.Appointments.TotalAppointmentRequests.ToString("N0") total requests</small>
+                </a>
+            </div>
+            <div class="col-6 col-xl-2">
+                <a class="dashboard-stat-card stat-rose" asp-controller="DoctorContent" asp-action="Index">
+                    <span class="dashboard-stat-icon"><i class="bi bi-journal-check" aria-hidden="true"></i></span>
+                    <span class="dashboard-stat-label">Published contents</span><strong>@overview.Contents.PublishedContents.ToString("N0")</strong>
+                    <small>@overview.Contents.TotalContents.ToString("N0") active contents total</small>
+                </a>
+            </div>
+        </div>
+
+        <div class="dashboard-secondary-stats card mb-4">
+            <div class="card-body d-flex flex-wrap gap-4">
+                <div><span>Doctor accounts</span><strong>@overview.Users.TotalDoctors.ToString("N0")</strong><small>@overview.Doctors.DoctorsWithProfiles.ToString("N0") with profile Â· @overview.Doctors.DoctorsWithoutProfiles.ToString("N0") without</small></div>
+                <div><span>Patient accounts</span><strong>@overview.Users.TotalPatients.ToString("N0")</strong><small>@overview.Patients.RecentlyRegisteredPatients.ToString("N0") patient records registered in 30 days</small></div>
+                <div><span>Super Admin accounts</span><strong>@overview.Users.TotalSuperAdmins.ToString("N0")</strong><small>Distinct non-deleted user accounts</small></div>
+                <div><span>Appointments</span><strong>@overview.Appointments.ConfirmedAppointments.ToString("N0") confirmed Â· @overview.Appointments.CompletedAppointments.ToString("N0") completed</strong><small>@overview.Appointments.CancelledAppointments.ToString("N0") cancelled Â· @overview.Appointments.NoShowAppointments.ToString("N0") no-show Â· @overview.Appointments.RescheduledAppointments.ToString("N0") rescheduled</small></div>
+                <div><span>Content library</span><strong>@overview.Contents.DraftContents.ToString("N0") draft Â· @overview.Contents.PendingContents.ToString("N0") pending</strong><small>@overview.Contents.ArchivedContents.ToString("N0") archived Â· @overview.Contents.TotalContentFiles.ToString("N0") files Â· @overview.Contents.TotalContentCategories.ToString("N0") active categories</small></div>
+            </div>
+        </div>
+
+        <div class="dashboard-loading text-center py-2" id="dashboardLoading" role="status">
+            <span class="spinner-border spinner-border-sm text-primary me-2" aria-hidden="true"></span>Preparing chartsâ€¦
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-xl-6">
+                <section class="dashboard-panel card h-100">
+                    <div class="card-body">
+                        <h2 class="h5">Appointment overview</h2>
+                        <p class="text-muted small">Appointments from @Model.DateFrom.ToString("MMM d") to @Model.DateTo.ToString("MMM d, yyyy")</p>
+                        <div class="dashboard-chart-layout"><svg id="appointmentChart" class="dashboard-donut" viewBox="0 0 240 220" role="img" aria-label="Appointment counts by status"></svg><div id="appointmentLegend" class="dashboard-legend"></div></div>
+                        <div class="dashboard-chart-empty d-none" id="appointmentEmpty">No appointments in this date range.</div>
+                    </div>
+                </section>
+            </div>
+            <div class="col-12 col-xl-6">
+                <section class="dashboard-panel card h-100">
+                    <div class="card-body">
+                        <h2 class="h5">Monthly appointments</h2>
+                        <p class="text-muted small">Monthly trend for the selected period</p>
+                        <svg id="monthlyChart" class="dashboard-bar-chart" viewBox="0 0 760 280" role="img" aria-label="Monthly appointment trend"></svg>
+                        <div class="dashboard-chart-empty d-none" id="monthlyEmpty">No monthly appointment data for this date range.</div>
+                    </div>
+                </section>
+            </div>
+            <div class="col-12 col-xl-6">
+                <section class="dashboard-panel card h-100">
+                    <div class="card-body">
+                        <h2 class="h5">User distribution</h2>
+                        <p class="text-muted small">Distinct non-deleted accounts, grouped into one primary role</p>
+                        <div class="dashboard-chart-layout"><svg id="userChart" class="dashboard-donut" viewBox="0 0 240 220" role="img" aria-label="User account distribution"></svg><div id="userLegend" class="dashboard-legend"></div></div>
+                        <div class="dashboard-chart-empty d-none" id="userEmpty">No user accounts found.</div>
+                    </div>
+                </section>
+            </div>
+            <div class="col-12 col-xl-6">
+                <section class="dashboard-panel card h-100">
+                    <div class="card-body">
+                        <h2 class="h5">Content distribution</h2>
+                        <p class="text-muted small">Active contents by current status</p>
+                        <div class="dashboard-chart-layout"><svg id="contentChart" class="dashboard-donut" viewBox="0 0 240 220" role="img" aria-label="Content distribution by status"></svg><div id="contentLegend" class="dashboard-legend"></div></div>
+                        <div class="dashboard-chart-empty d-none" id="contentEmpty">No active content found.</div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <section class="dashboard-panel card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div><h2 class="h5 mb-1">Recent activities</h2><p class="text-muted small mb-0">Latest 15 records within the selected date range</p></div>
+                    <span class="badge text-bg-light">@overview.RecentActivities.Count records</span>
+                </div>
+                @if (overview.RecentActivities.Count == 0)
+                {
+                    <div class="dashboard-activity-empty"><i class="bi bi-clock-history" aria-hidden="true"></i><span>No activity records were found for this date range.</span></div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table dashboard-activity-table align-middle mb-0">
+                            <thead><tr><th scope="col">Activity</th><th scope="col">Details</th><th scope="col" class="text-nowrap">Date and time</th></tr></thead>
+                            <tbody>
+                            @foreach (var activity in overview.RecentActivities)
+                            {
+                                <tr><td><span class="dashboard-activity-type">@activity.ActivityType</span></td><td>@activity.Description</td><td class="text-muted text-nowrap">@activity.OccurredAt.ToString("MMM d, yyyy h:mm tt")</td></tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+        <p class="dashboard-footnote mt-3 mb-0">Overall totals are not date-filtered. Appointment charts and recent activities follow the selected range.</p>
+
+        <script type="application/json" id="dashboardChartData">@Html.Raw(chartData)</script>
+        <script>
+            (() => {
+                const dataElement = document.getElementById('dashboardChartData');
+                const data = JSON.parse(dataElement.textContent || '{}');
+                const palette = ['#277da1', '#43aa8b', '#f9c74f', '#f9844a', '#9b5de5', '#577590', '#f15bb5'];
+                const ns = 'http://www.w3.org/2000/svg';
+                const el = (name, attrs = {}) => {
+                    const node = document.createElementNS(ns, name);
+                    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+                    return node;
+                };
+                const showEmpty = id => document.getElementById(id)?.classList.remove('d-none');
+                const renderDonut = (svgId, legendId, emptyId, items) => {
+                    const svg = document.getElementById(svgId);
+                    const legend = document.getElementById(legendId);
+                    const values = (items || []).filter(item => item.value > 0);
+                    const total = values.reduce((sum, item) => sum + item.value, 0);
+                    const circle = el('circle', { cx: 120, cy: 108, r: 72, fill: 'none', stroke: '#edf1f5', 'stroke-width': 26 });
+                    svg.appendChild(circle);
+                    if (!total) { showEmpty(emptyId); return; }
+                    let offset = 0;
+                    values.forEach((item, index) => {
+                        const length = 2 * Math.PI * 72 * item.value / total;
+                        svg.appendChild(el('circle', { cx: 120, cy: 108, r: 72, fill: 'none', stroke: palette[index % palette.length], 'stroke-width': 26,
+                            'stroke-dasharray': `${length} ${2 * Math.PI * 72 - length}`, 'stroke-dashoffset': -offset, transform: 'rotate(-90 120 108)' }));
+                        offset += length;
+                        const row = document.createElement('div');
+                        row.className = 'dashboard-legend-row';
+                        const swatch = document.createElement('span'); swatch.className = 'dashboard-legend-swatch'; swatch.style.backgroundColor = palette[index % palette.length];
+                        const label = document.createElement('span'); label.textContent = item.label;
+                        const value = document.createElement('strong'); value.textContent = Number(item.value).toLocaleString();
+                        row.append(swatch, label, value); legend.appendChild(row);
+                    });
+                    const center = el('text', { x: 120, y: 104, 'text-anchor': 'middle', class: 'donut-total' });
+                    center.textContent = total.toLocaleString(); svg.appendChild(center);
+                    const caption = el('text', { x: 120, y: 128, 'text-anchor': 'middle', class: 'donut-caption' });
+                    caption.textContent = 'TOTAL'; svg.appendChild(caption);
+                };
+                const renderBars = (svgId, emptyId, items) => {
+                    const svg = document.getElementById(svgId);
+                    if (!items?.length || items.every(item => !item.value)) { showEmpty(emptyId); return; }
+                    const width = 760, height = 280, left = 44, right = 16, top = 18, bottom = 58;
+                    const chartHeight = height - top - bottom, chartWidth = width - left - right;
+                    const max = Math.max(1, ...items.map(item => item.value));
+                    svg.appendChild(el('line', { x1: left, y1: top + chartHeight, x2: width - right, y2: top + chartHeight, class: 'chart-axis' }));
+                    const step = chartWidth / items.length;
+                    items.forEach((item, index) => {
+                        const barWidth = Math.min(44, step * .58);
+                        const barHeight = item.value ? Math.max(2, chartHeight * item.value / max) : 0;
+                        const x = left + step * index + (step - barWidth) / 2;
+                        const y = top + chartHeight - barHeight;
+                        svg.appendChild(el('rect', { x, y, width: barWidth, height: barHeight, rx: 5, class: 'chart-bar' }));
+                        const value = el('text', { x: x + barWidth / 2, y: Math.max(13, y - 7), 'text-anchor': 'middle', class: 'chart-value' });
+                        value.textContent = Number(item.value).toLocaleString(); svg.appendChild(value);
+                        const label = el('text', { x: x + barWidth / 2, y: height - 25, 'text-anchor': 'middle', class: 'chart-label' });
+                        label.textContent = item.label; svg.appendChild(label);
+                    });
+                };
+                renderDonut('appointmentChart', 'appointmentLegend', 'appointmentEmpty', data.appointments);
+                renderBars('monthlyChart', 'monthlyEmpty', data.monthly);
+                renderDonut('userChart', 'userLegend', 'userEmpty', data.users);
+                renderDonut('contentChart', 'contentLegend', 'contentEmpty', data.contents);
+                document.getElementById('dashboardLoading')?.classList.add('d-none');
+                const period = document.getElementById('period');
+                const customRange = document.getElementById('customRange');
+                period?.addEventListener('change', () => customRange?.classList.toggle('d-none', period.value !== 'custom'));
+                document.querySelector('.dashboard-filter')?.addEventListener('submit', () => {
+                    const button = document.getElementById('refreshDashboard');
+                    if (button) { button.disabled = true; button.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Loading'; }
+                });
+            })();
+        </script>
+    }
+</div>
+

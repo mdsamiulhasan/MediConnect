@@ -1,0 +1,71 @@
+@model MediConnect.UI.Models.Appointment.AppointmentRequestVM
+@{
+    ViewData["Title"] = "Appointment Request Details";
+    var badge = Model.Status == "Confirmed" ? "bg-success-subtle text-success border-success-subtle"
+        : Model.Status == "Rejected" ? "bg-danger-subtle text-danger border-danger-subtle"
+        : Model.Status == "Cancelled" ? "bg-secondary-subtle text-secondary border-secondary-subtle"
+        : Model.Status == "Completed" ? "bg-primary-subtle text-primary border-primary-subtle"
+        : "bg-warning-subtle text-warning-emphasis border-warning-subtle";
+}
+<div class="container-fluid py-4" style="max-width: 1100px;">
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-4 flex-wrap">
+        <div>
+            <h1 class="h3 mb-1 fw-semibold">Appointment Request #@Model.AppointmentRequestId</h1>
+            <p class="text-muted mb-0">Submitted from public website.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success shadow-sm border-0">@TempData["SuccessMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger shadow-sm border-0">@TempData["ErrorMessage"]</div> }
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white"><strong>Request Details</strong></div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Patient Name</dt><dd class="col-sm-8">@Model.PatientName</dd>
+                        <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">@Model.PhoneNumber</dd>
+                        <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@(Model.EmailAddress ?? "—")</dd>
+                        <dt class="col-sm-4">Requested Date</dt><dd class="col-sm-8">@(Model.AppointmentDate?.ToString("yyyy-MM-dd") ?? "—")</dd>
+                        <dt class="col-sm-4">Preferred Time</dt><dd class="col-sm-8">@(Model.PreferredTime ?? "—")</dd>
+                        <dt class="col-sm-4">Doctor</dt><dd class="col-sm-8">@(Model.DoctorName ?? "—")</dd>
+                        <dt class="col-sm-4">Chamber</dt><dd class="col-sm-8">@(Model.ChamberName ?? "—")</dd>
+                        <dt class="col-sm-4">Status</dt><dd class="col-sm-8"><span class="badge border @badge">@Model.Status</span></dd>
+                        <dt class="col-sm-4">Submitted</dt><dd class="col-sm-8">@Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</dd>
+                        <dt class="col-sm-4">Updated</dt><dd class="col-sm-8">@(Model.UpdatedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "—")</dd>
+                        <dt class="col-sm-4">Problem</dt><dd class="col-sm-8" style="white-space:pre-wrap;">@(Model.Problem ?? "—")</dd>
+                        <dt class="col-sm-4">Admin Notes</dt><dd class="col-sm-8" style="white-space:pre-wrap;">@(Model.AdminNotes ?? "—")</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white"><strong>Update Status</strong></div>
+                <div class="card-body">
+                    <form asp-action="UpdateStatus" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.AppointmentRequestId" />
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                @foreach (var s in new[] { "Pending", "Confirmed", "Rejected", "Completed", "Cancelled" })
+                                {
+                                    if (Model.Status == s) { <option value="@s" selected>@s</option> }
+                                    else { <option value="@s">@s</option> }
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Admin Notes</label>
+                            <textarea name="adminNotes" class="form-control" rows="4" placeholder="Optional note...">@Model.AdminNotes</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Status</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

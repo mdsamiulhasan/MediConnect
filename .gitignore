@@ -480,3 +480,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# MediConnect user-uploaded / runtime media (never commit)
+/MediConnect/MediConnect.API/App_Data/
+/MediConnect/MediConnect.UI/wwwroot/uploads/

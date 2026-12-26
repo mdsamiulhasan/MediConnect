@@ -1,0 +1,11 @@
+@{ ViewData["Title"] = "Contact"; }
+<h1>Contact MediConnect</h1>
+@if (string.IsNullOrWhiteSpace((string?)ViewData["ContactEmail"]) && string.IsNullOrWhiteSpace((string?)ViewData["ContactPhone"]))
+{
+    <p>Contact information has not been configured.</p>
+}
+else
+{
+    @if (!string.IsNullOrWhiteSpace((string?)ViewData["ContactEmail"])) { <p>Email: <a href="mailto:@ViewData["ContactEmail"]">@ViewData["ContactEmail"]</a></p> }
+    @if (!string.IsNullOrWhiteSpace((string?)ViewData["ContactPhone"])) { <p>Phone: @ViewData["ContactPhone"]</p> }
+}

@@ -1,0 +1,58 @@
+﻿@model List<MediConnect.UI.Models.PublicGalleryItemVM>
+@{
+    ViewData["Title"] = "Photo Gallery";
+    var apiBase = (ViewBag.ApiBase as string) ?? "";
+    var cards = new List<(string Src, string Title, string? Description)>();
+    foreach (var item in Model ?? new List<MediConnect.UI.Models.PublicGalleryItemVM>())
+    {
+        var files = item.Files ?? new List<MediConnect.UI.Models.PublicGalleryFileVM>();
+        if (files.Count > 0)
+        {
+            foreach (var f in files.OrderByDescending(x => x.IsPrimary))
+            {
+                cards.Add((apiBase + $"/api/doctor-contents/{item.ContentId}/files/{f.FileId}", item.Title, item.Description));
+            }
+        }
+        else
+        {
+            var thumb = item.ThumbnailPath;
+            if (!string.IsNullOrWhiteSpace(thumb) && thumb.StartsWith("/api/", StringComparison.OrdinalIgnoreCase))
+            {
+                thumb = apiBase + thumb;
+            }
+            cards.Add((!string.IsNullOrWhiteSpace(thumb)
+                ? thumb!
+                : "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=80", item.Title, item.Description));
+        }
+    }
+}
+<div class="container py-5" style="max-width:1280px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div><span class="text-primary fw-semibold small text-uppercase">Photo Gallery</span><h1 class="display-6 fw-semibold mb-1">Photos</h1><p class="text-muted mb-0">Clinic and medical moments.</p></div>
+  </div>
+  @if(cards.Count == 0){<div class="alert alert-light border">No published photos yet.</div>}
+  else{
+    <div class="row g-4">
+      @foreach(var card in cards){
+        <div class="col-sm-6 col-lg-4">
+          <div class="card border-0 shadow-sm h-100 overflow-hidden">
+            <a href="@card.Src" class="glightbox" data-gallery="photos" data-title="@card.Title">
+              <img src="@card.Src" alt="@card.Title" class="w-100" style="height:260px;object-fit:cover;" loading="lazy" />
+            </a>
+            <div class="card-body">
+              <h2 class="h6 mb-1">@card.Title</h2>
+              @if(!string.IsNullOrWhiteSpace(card.Description)){<p class="text-muted small mb-0">@card.Description</p>}
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+@section Head {
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+}
+@section Scripts {
+  <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+  <script>if(window.GLightbox){ GLightbox({ selector: '.glightbox' }); }</script>
+}

@@ -1,0 +1,146 @@
+﻿@model MediConnect.UI.Models.DoctorContent.DoctorContentEditVM
+@using MediConnect.UI.Models.DoctorContent
+@{
+    ViewData["Title"] = "Add Photo";
+    var categories = ViewBag.Categories as List<ContentCategoryVM> ?? new();
+}
+<div class="container-fluid py-4" style="max-width:1000px;">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap"><div><h1 class="h3 mb-1 fw-semibold">Add Photo</h1><p class="text-muted mb-0">Upload one or more photos to the gallery.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Back</a></div>
+  <div class="card border-0 shadow-sm"><div class="card-body p-4">
+    <form asp-action="Create" method="post" enctype="multipart/form-data" id="photoCreateForm">
+      @Html.AntiForgeryToken()
+      <input type="hidden" asp-for="ContentType" value="Image" />
+      <div asp-validation-summary="All" class="text-danger mb-3"></div>
+      <div class="row g-3">
+        @if (ViewBag.Doctors != null)
+        {
+          <div class="col-md-4">
+            <label asp-for="DoctorId" class="form-label fw-medium">Doctor <span class="text-danger">*</span></label>
+            <select asp-for="DoctorId" class="form-select">
+              <option value="">-- Select Doctor --</option>
+              @foreach (var doc in (ViewBag.Doctors as List<MediConnect.UI.Models.Doctor.DoctorProfileVM> ?? new()))
+              {
+                <option value="@doc.DoctorId">@doc.FullName</option>
+              }
+            </select>
+            <span asp-validation-for="DoctorId" class="text-danger small"></span>
+          </div>
+        }
+        <div class="col-md-8"><label asp-for="Title" class="form-label fw-medium">Title <span class="text-danger">*</span></label><input asp-for="Title" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="CategoryId" class="form-label fw-medium">Category</label><select asp-for="CategoryId" class="form-select"><option value="">-- Select --</option>@foreach(var c in categories){<option value="@c.CategoryId">@c.CategoryName</option>}</select></div>
+        <div class="col-12"><label asp-for="Description" class="form-label fw-medium">Description</label><textarea asp-for="Description" class="form-control" rows="3"></textarea></div>
+        <div class="col-md-8">
+          <label for="photoFiles" class="form-label fw-medium">Images</label>
+          <input type="file" id="photoFiles" name="UploadFiles" multiple class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" />
+          <span asp-validation-for="UploadFiles" class="text-danger small d-block"></span>
+          <div class="form-text">Select one or multiple images (JPG, JPEG, PNG, GIF, WEBP). Maximum 10 MB per image. You will see previews below before saving.</div>
+          <div id="photoPreviewWrap" class="mt-2 d-none">
+            <div class="small text-muted mb-1">Selected images preview (<span id="photoCount">0</span>)</div>
+            <div id="photoPreview" class="row g-2"></div>
+          </div>
+          <div id="photoPreviewError" class="text-danger small mt-1"></div>
+        </div>
+        <div class="col-md-4"><label asp-for="ImageAltText" class="form-label fw-medium">Alt Text</label><input asp-for="ImageAltText" class="form-control" placeholder="Describe the image" /></div>
+        <div class="col-md-4"><label asp-for="SortOrder" class="form-label fw-medium">Display Order</label><input asp-for="SortOrder" type="number" class="form-control" value="0" /></div>
+        <div class="col-md-4"><label asp-for="Visibility" class="form-label fw-medium">Visibility</label><select asp-for="Visibility" class="form-select"><option value="Public">Public</option><option value="Internal">Internal</option></select></div>
+        <div class="col-md-4"><label class="form-label fw-medium">Status</label><div class="form-control bg-light">Published (visible on Home)</div><input type="hidden" asp-for="ContentStatus" value="Published" /></div>
+      </div>
+      <div class="mt-4 d-flex gap-2 flex-wrap"><button type="submit" class="btn btn-primary">Save Photo</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+    </form>
+  </div></div>
+</div>
+@section Scripts {
+  <partial name="_ValidationScriptsPartial" />
+  <script>
+    (function () {
+      var input = document.getElementById('photoFiles');
+      var form = document.getElementById('photoCreateForm');
+      if (!input) return;
+      var preview = document.getElementById('photoPreview');
+      var wrap = document.getElementById('photoPreviewWrap');
+      var count = document.getElementById('photoCount');
+      var errorBox = document.getElementById('photoPreviewError');
+      var allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+      var maxSize = 10 * 1024 * 1024;
+      var objectUrls = [];
+      var hasInvalid = false;
+
+      function reset() {
+        objectUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+        objectUrls = [];
+        preview.innerHTML = '';
+        errorBox.innerHTML = '';
+        wrap.classList.add('d-none');
+        count.textContent = '0';
+        hasInvalid = false;
+      }
+
+      input.addEventListener('change', function () {
+        reset();
+        var files = Array.prototype.slice.call(input.files || []);
+        if (!files.length) return;
+        var errors = [];
+        var shown = 0;
+        files.forEach(function (file) {
+          var ext = (file.name.split('.').pop() || '').toLowerCase();
+          if (allowed.indexOf(ext) === -1) {
+            errors.push(file.name + ': Only JPG, JPEG, PNG, GIF, or WEBP images are allowed.');
+            return;
+          }
+          if (file.size === 0) {
+            errors.push(file.name + ': The file is empty.');
+            return;
+          }
+          if (file.size > maxSize) {
+            errors.push(file.name + ': Image size cannot exceed 10 MB.');
+            return;
+          }
+          var col = document.createElement('div');
+          col.className = 'col-6 col-md-3';
+          var img = document.createElement('img');
+          img.className = 'img-fluid rounded border';
+          img.style.width = '100%';
+          img.style.height = '110px';
+          img.style.objectFit = 'cover';
+          img.alt = file.name;
+          var url = URL.createObjectURL(file);
+          objectUrls.push(url);
+          img.src = url;
+          var cap = document.createElement('div');
+          cap.className = 'small text-muted text-truncate mt-1';
+          cap.title = file.name;
+          cap.textContent = file.name + ' (' + (file.size / 1048576).toFixed(2) + ' MB)';
+          col.appendChild(img);
+          col.appendChild(cap);
+          preview.appendChild(col);
+          shown++;
+        });
+        count.textContent = shown;
+        if (shown > 0) wrap.classList.remove('d-none');
+        if (errors.length) {
+          hasInvalid = true;
+          var list = document.createElement('ul');
+          list.className = 'mb-0 ps-3';
+          errors.forEach(function (e) {
+            var li = document.createElement('li');
+            li.textContent = e;
+            list.appendChild(li);
+          });
+          errorBox.appendChild(list);
+        }
+      });
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          if (hasInvalid) {
+            e.preventDefault();
+            errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      }
+      window.addEventListener('beforeunload', function () {
+        objectUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+      });
+    })();
+  </script>
+}

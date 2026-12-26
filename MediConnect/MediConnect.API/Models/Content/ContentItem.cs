@@ -1,0 +1,26 @@
+﻿namespace MediConnect.API.Models.Content;
+
+public class ContentItem
+{
+    public long ContentId { get; set; }
+    public int DoctorId { get; set; }
+    public int? CategoryId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string? Slug { get; set; }
+    public string? Description { get; set; }
+    public string ContentType { get; set; } = string.Empty;
+    public string Visibility { get; set; } = string.Empty;
+    public string ContentStatus { get; set; } = string.Empty;
+    public string? ThumbnailPath { get; set; }
+    public bool AllowDownload { get; set; }
+    public DateTime? PublishedAt { get; set; }
+    public int CreatedBy { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public int? ModifiedBy { get; set; }
+    public DateTime? ModifiedAt { get; set; }
+    public bool IsDeleted { get; set; }
+    public string? ExternalVideoUrl { get; set; }
+    public int SortOrder { get; set; }
+    public string? ImageAltText { get; set; }
+}
+

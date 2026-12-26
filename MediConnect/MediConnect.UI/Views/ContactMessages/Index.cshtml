@@ -1,0 +1,117 @@
+@model List<MediConnect.UI.Models.Contact.ContactMessageVM>
+@{
+    ViewData["Title"] = "Contact Messages";
+    var search = (ViewBag.Search as string) ?? string.Empty;
+    var fromDate = (ViewBag.FromDate as string) ?? string.Empty;
+    var toDate = (ViewBag.ToDate as string) ?? string.Empty;
+    var readStatus = (ViewBag.ReadStatus as string) ?? string.Empty;
+}
+<div class="container-fluid py-4" style="max-width: 1600px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-semibold">Contact Messages</h1>
+            <p class="text-muted mb-0">Messages submitted from the public website contact form.</p>
+        </div>
+        <div class="text-muted small align-self-center">
+            Total: <span class="fw-semibold">@Model.Count</span>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success shadow-sm border-0">@TempData["SuccessMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger shadow-sm border-0">@TempData["ErrorMessage"]</div> }
+    @if (ViewBag.ErrorMessage != null) { <div class="alert alert-warning shadow-sm border-0">@ViewBag.ErrorMessage</div> }
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label">Search</label>
+                    <input name="search" value="@search" class="form-control" placeholder="Name, email, subject, message..." />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">From Date</label>
+                    <input type="date" name="fromDate" value="@fromDate" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">To Date</label>
+                    <input type="date" name="toDate" value="@toDate" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Read Status</label>
+                    <select name="readStatus" class="form-select">
+                        <option value="">All</option>
+                        @if (readStatus == "unread") { <option value="unread" selected>Unread</option> } else { <option value="unread">Unread</option> }
+                        @if (readStatus == "read") { <option value="read" selected>Read</option> } else { <option value="read">Read</option> }
+                    </select>
+                </div>
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            @if (Model == null || Model.Count == 0)
+            {
+                <div class="p-5 text-center">
+                    <i class="bi bi-envelope-open display-6 text-muted"></i>
+                    <h2 class="h6 mt-3 mb-1">No contact messages found</h2>
+                    <p class="text-muted mb-0">Messages sent from the website contact form will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">#</th>
+                                <th>Date</th>
+                                <th>Sender</th>
+                                <th>Email</th>
+                                <th>Subject</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var m in Model)
+                        {
+                            <tr class="@(m.IsRead ? "" : "table-warning")">
+                                <td class="ps-4 fw-medium">@m.ContactMessageId</td>
+                                <td class="text-muted small">@m.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>
+                                    <div class="fw-semibold">@m.SenderName</div>
+                                    @if (!string.IsNullOrWhiteSpace(m.SenderPhone)) { <div class="small text-muted">@m.SenderPhone</div> }
+                                </td>
+                                <td>@(m.SenderEmail ?? "-")</td>
+                                <td>@(string.IsNullOrWhiteSpace(m.Subject) ? "-" : m.Subject)</td>
+                                <td style="max-width:320px;">
+                                    <span class="text-truncate d-inline-block" style="max-width:320px;" title="@m.Message">@m.Message</span>
+                                </td>
+                                <td>
+                                    @if (m.IsRead)
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Read</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Unread</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@m.ContactMessageId">View</a>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

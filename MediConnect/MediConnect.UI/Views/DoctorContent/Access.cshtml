@@ -1,0 +1,191 @@
+@model MediConnect.UI.Models.DoctorContent.ContentAccessEditVM
+@{
+    ViewData["Title"] = "Content Access";
+}
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+        <div>
+            <h2 class="mb-1">Content Access</h2>
+            <div class="text-muted">@Model.Title · @Model.ContentStatus</div>
+        </div>
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.ContentId">Back to content</a>
+    </div>
+
+    <div class="card mb-4"><div class="card-body">
+        <h3 class="h5">Visibility</h3>
+        @if (ViewBag.CanEditContent == true)
+        {
+        <form asp-action="SaveVisibility" method="post" class="row g-2 align-items-end">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.ContentId" />
+            <input type="hidden" name="rowVersion" value="@Model.RowVersion" />
+            <div class="col-md-5">
+                <label class="form-label" for="visibility">Who can view published content?</label>
+                <select class="form-select" id="visibility" name="visibility">
+                    <option value="Public" selected="@(Model.Visibility == "Public")">Public</option>
+                    <option value="Authenticated" selected="@(Model.Visibility == "Authenticated")">Authenticated users</option>
+                    <option value="Private" selected="@(Model.Visibility == "Private")">Owner and Super Admin only</option>
+                    <option value="SelectedUser" selected="@(Model.Visibility == "SelectedUser")">Selected users</option>
+                    <option value="SelectedRole" selected="@(Model.Visibility == "SelectedRole")">Selected roles</option>
+                </select>
+            </div>
+            <div class="col-auto"><button class="btn btn-primary" type="submit">Save visibility</button></div>
+        </form>
+        }
+        @if (Model.ContentStatus != "Published")
+        {
+            <p class="form-text mb-0 mt-2">Access rules apply after content is published. Draft, pending, and archived content remains unavailable to viewers.</p>
+        }
+    </div></div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card h-100"><div class="card-body">
+                <h3 class="h5">Authorized users</h3>
+                @if (Model.AuthorizedUsers.Count == 0)
+                {
+                    <p class="text-muted">No users are currently assigned.</p>
+                }
+                else
+                {
+                    <ul class="list-group mb-3">
+                    @foreach (var user in Model.AuthorizedUsers)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                            <span>@user.FullName <small class="text-muted">@user.Email @(user.IsActive ? "" : "(inactive)")</small></span>
+                            @if (ViewBag.CanDeleteContent == true)
+                            {
+                            <form asp-action="RemoveAccessUser" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.ContentId" />
+                                <input type="hidden" name="userId" value="@user.UserId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                            }
+                        </li>
+                    }
+                    </ul>
+                }
+                <form asp-action="Access" method="get" class="input-group mb-3">
+                    <input type="hidden" name="id" value="@Model.ContentId" />
+                    <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search active users" />
+                    <button class="btn btn-outline-secondary" type="submit">Search</button>
+                </form>
+                @if (ViewBag.UserSearchError != null)
+                {
+                    <div class="alert alert-warning">@ViewBag.UserSearchError</div>
+                }
+                @if (Model.Visibility == "SelectedUser")
+                {
+                    @if (ViewBag.CanAddContent == true)
+                    {
+                    <form asp-action="AddAccessUsers" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.ContentId" />
+                        @if (Model.AvailableUsers.Count == 0)
+                        {
+                            <p class="text-muted">No active users match this search.</p>
+                        }
+                        else
+                        {
+                            <div class="list-group mb-3">
+                            @foreach (var user in Model.AvailableUsers)
+                            {
+                                if (!Model.AuthorizedUsers.Any(current => current.UserId == user.UserId))
+                                {
+                                    <label class="list-group-item">
+                                        <input class="form-check-input me-2" type="checkbox" name="userIds" value="@user.UserId" />
+                                        @user.FullName <small class="text-muted">@user.Email</small>
+                                    </label>
+                                }
+                            }
+                            </div>
+                            <button class="btn btn-outline-primary" type="submit">Grant selected users</button>
+                        }
+                    </form>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Set visibility to Selected User to add user grants.</p>
+                }
+            </div></div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100"><div class="card-body">
+                <h3 class="h5">Authorized roles</h3>
+                @if (Model.AuthorizedRoles.Count == 0)
+                {
+                    <p class="text-muted">No roles are currently assigned.</p>
+                }
+                else
+                {
+                    <ul class="list-group mb-3">
+                    @foreach (var role in Model.AuthorizedRoles)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap">
+                            <span>@role.RoleName @(role.IsActive ? "" : "(inactive)")</span>
+                            @if (ViewBag.CanDeleteContent == true)
+                            {
+                            <form asp-action="RemoveAccessRole" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.ContentId" />
+                                <input type="hidden" name="roleId" value="@role.RoleId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                            }
+                        </li>
+                    }
+                    </ul>
+                }
+                @if (ViewBag.RoleListError != null)
+                {
+                    <div class="alert alert-warning">@ViewBag.RoleListError</div>
+                }
+                @if (Model.Visibility == "SelectedRole")
+                {
+                    @if (ViewBag.CanAddContent == true)
+                    {
+                    <form asp-action="AddAccessRoles" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.ContentId" />
+                        @if (Model.AvailableRoles.Count == 0)
+                        {
+                            <p class="text-muted">No active roles are available.</p>
+                        }
+                        else
+                        {
+                            <div class="list-group mb-3">
+                            @foreach (var role in Model.AvailableRoles)
+                            {
+                                if (!Model.AuthorizedRoles.Any(current => current.RoleId == role.RoleId))
+                                {
+                                    <label class="list-group-item">
+                                        <input class="form-check-input me-2" type="checkbox" name="roleIds" value="@role.RoleId" />
+                                        @role.RoleName
+                                    </label>
+                                }
+                            }
+                            </div>
+                            <button class="btn btn-outline-primary" type="submit">Grant selected roles</button>
+                        }
+                    </form>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Set visibility to Selected Role to add role grants.</p>
+                }
+            </div></div>
+        </div>
+    </div>
+</div>

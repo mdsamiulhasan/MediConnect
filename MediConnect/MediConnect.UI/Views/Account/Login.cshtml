@@ -1,0 +1,45 @@
+@model MediConnect.UI.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<div class="login-page">
+    <div class="card login-card shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            <div class="login-brand">
+                <span class="login-logo"><i class="bi bi-heart-pulse" aria-hidden="true"></i></span>
+                <div>
+                    <h1 class="h3 mb-1">MediConnect</h1>
+                    <p class="text-muted mb-0">Sign in to continue</p>
+                </div>
+            </div>
+
+            <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="UserNameOrEmail" class="form-label"></label>
+                    <input asp-for="UserNameOrEmail" class="form-control" autocomplete="username" autofocus />
+                    <span asp-validation-for="UserNameOrEmail" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Sign in</button>
+            </form>
+
+            <p class="text-muted small mt-4 mb-0">
+                Your session is stored on the server. The access token is never exposed to the browser.
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

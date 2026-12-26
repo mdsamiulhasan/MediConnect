@@ -1,0 +1,54 @@
+@model MediConnect.UI.Models.Role.RoleEditVM
+@{ ViewData["Title"] = "Create Role"; }
+<div class="container-fluid py-4" style="max-width: 860px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb mb-2"><li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Roles</a></li><li class="breadcrumb-item active">Create</li></ol></nav>
+            <h1 class="h3 mb-1 fw-semibold">Create Role</h1>
+            <p class="text-muted mb-0">Define a new role for access control and permissions.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Roles</a>
+    </div>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <span class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px;"><i class="bi bi-shield-lock fs-5"></i></span>
+                            <div><h2 class="h5 mb-0">Role Details</h2><p class="text-muted small mb-0">Name and description for this role.</p></div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        <div class="mb-3">
+                            <label asp-for="RoleName" class="form-label fw-medium">Role Name <span class="text-danger">*</span></label>
+                            <input asp-for="RoleName" class="form-control" placeholder="e.g. Receptionist" />
+                            <span asp-validation-for="RoleName" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-medium">Description</label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe what this role is for (optional)"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" role="switch" />
+                            <label asp-for="IsActive" class="form-check-label fw-medium">Active role</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 d-grid gap-2">
+                        <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-check2-circle me-1"></i>Save Role</button>
+                        <a class="btn btn-light border" asp-action="Index">Cancel</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
