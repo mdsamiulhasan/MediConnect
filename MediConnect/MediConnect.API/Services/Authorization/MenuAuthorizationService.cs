@@ -20,8 +20,9 @@ public class MenuAuthorizationService
     /// <summary>
     /// Loads the authenticated user's menu navigation from the database.
     /// The user must be active and not deleted. A user with multiple active roles
-    /// receives the union of their role menu grants; action flags are combined
-    /// with logical OR (the most permissive grant wins).
+    /// receives the union of their role and individual user menu grants; action
+    /// flags are combined with logical OR. User grants are additive and cannot
+    /// revoke a role grant. This preserves the existing role authorization model.
     /// </summary>
     public async Task<(bool UserIsActive, List<UserMenuVM> Menus)> GetUserMenusAsync(int userId)
     {

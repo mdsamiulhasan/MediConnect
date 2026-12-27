@@ -126,6 +126,7 @@ builder.Services.AddScoped<PermissionAuthorizationService>();
 // ==========================================
 builder.Services.AddScoped<MenuRepository>();
 builder.Services.AddScoped<RoleMenuPermissionRepository>();
+builder.Services.AddScoped<UserMenuPermissionRepository>();
 builder.Services.AddScoped<MenuService>();
 builder.Services.AddScoped<RoleMenuPermissionService>();
 builder.Services.AddScoped<MenuAuthorizationService>();

@@ -20,7 +20,7 @@
             {
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light"><tr><th class="ps-4">ID</th><th>Name</th><th>User Name</th><th>Email</th><th>Phone</th><th>Roles</th><th>Status</th><th class="pe-4">Last Login</th></tr></thead>
+                        <thead class="table-light"><tr><th class="ps-4">ID</th><th>Name</th><th>User Name</th><th>Email</th><th>Phone</th><th>Roles</th><th>Status</th><th>Last Login</th><th>Menu Permissions</th></tr></thead>
                         <tbody>
                         @foreach (var u in Model)
                         {
@@ -32,7 +32,8 @@
                                 <td>@(u.Phone ?? "-")</td>
                                 <td>@(string.IsNullOrWhiteSpace(u.Roles) ? "-" : u.Roles)</td>
                                 <td>@if (u.IsDeleted) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Deleted</span> } else if (u.IsActive) { <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span> } else { <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Inactive</span> }</td>
-                                <td class="pe-4">@(u.LastLoginAt?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
+                                <td>@(u.LastLoginAt?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
+                                <td><button type="button" class="btn btn-sm btn-outline-primary menu-permission-button" data-user-id="@u.UserId" data-user-name="@u.FullName">Menu Permission</button></td>
                             </tr>
                         }
                         </tbody>
@@ -42,3 +43,36 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="userMenuModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+<div class="modal-header"><h2 class="modal-title fs-5">Menu permissions: <span id="menuUserName"></span></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+<div class="modal-body"><div id="menuPermissionList"></div><div id="menuPermissionError" class="text-danger mt-2"></div></div>
+<div class="modal-footer"><button type="button" class="btn btn-outline-primary" id="editUserMenus">Edit</button><button type="button" class="btn btn-outline-danger" id="removeUserMenus">Remove All</button><button type="button" class="btn btn-outline-secondary" id="selectAllMenus">Select All</button><button type="button" class="btn btn-outline-secondary" id="deselectAllMenus">Deselect All</button><button type="button" class="btn btn-primary" id="saveUserMenus">Save</button></div>
+</div></div></div>
+@Html.AntiForgeryToken()
+@if (ViewContext.HttpContext.User.Identity?.IsAuthenticated == true) { }
+<script>
+(() => {
+ let userId=0, allMenus=[], selected=new Set(), editMode=false;
+ const modalElement=document.getElementById('userMenuModal');
+ const modal=bootstrap.Modal.getOrCreateInstance(modalElement);
+ const list=document.getElementById('menuPermissionList');
+ function render(){
+   list.innerHTML=''; const children=new Set(allMenus.filter(x=>x.parentMenuId).map(x=>x.menuId));
+   const roots=allMenus.filter(x=>!children.has(x.menuId));
+   for(const root of roots){ const group=document.createElement('section'); group.className='border rounded p-3 mb-3'; const title=document.createElement('h3'); title.className='h6'; title.textContent=root.menuName; group.append(title);
+     const items=[root,...allMenus.filter(x=>x.parentMenuId===root.menuId)];
+     for(const m of items){const row=document.createElement('label'); row.className='form-check d-block'; const cb=document.createElement('input'); cb.type='checkbox';cb.className='form-check-input menu-check';cb.value=m.menuId;cb.checked=selected.has(m.menuId);cb.disabled=!editMode; const text=document.createElement('span');text.className='form-check-label ms-1';text.textContent=m.menuName;row.append(cb,text);group.append(row)} list.append(group);
+   }
+ }
+ document.querySelectorAll('.menu-permission-button').forEach(b=>b.addEventListener('click',async()=>{
+   userId=Number(b.dataset.userId);editMode=false;document.getElementById('menuUserName').textContent=b.dataset.userName;document.getElementById('menuPermissionError').textContent='Loading…';modal.show();
+   try{const r=await fetch(`/Users/MenuPermissions?id=${userId}`);if(!r.ok)throw Error('Unable to load menu permissions.');const d=await r.json();allMenus=d.menus;selected=new Set(d.grants.filter(x=>x.canView).map(x=>x.menuId));render();document.getElementById('menuPermissionError').textContent='';}catch(e){document.getElementById('menuPermissionError').textContent=e.message;}
+ }));
+ document.getElementById('editUserMenus').onclick=()=>{editMode=true;render()};
+ document.getElementById('removeUserMenus').onclick=()=>{selected.clear();editMode=true;render()};
+ document.getElementById('selectAllMenus').onclick=()=>{editMode=true;selected=new Set(allMenus.map(x=>x.menuId));render()};
+ document.getElementById('deselectAllMenus').onclick=()=>{editMode=true;selected.clear();render()};
+ document.getElementById('saveUserMenus').onclick=async()=>{selected=new Set([...list.querySelectorAll('.menu-check:checked')].map(x=>Number(x.value)));const payload=allMenus.map(m=>({menuId:m.menuId,canView:selected.has(m.menuId),canAdd:false,canEdit:false,canDelete:false,canExport:false}));try{const r=await fetch(`/Users/SaveMenuPermissions?id=${userId}`,{method:'POST',headers:{'Content-Type':'application/json','RequestVerificationToken':document.querySelector('input[name="__RequestVerificationToken"]').value},body:JSON.stringify(payload)});if(!r.ok)throw Error('Unable to save menu permissions.');modal.hide();}catch(e){document.getElementById('menuPermissionError').textContent=e.message;}};
+})();
+</script>

@@ -25,6 +25,9 @@ public class RequirePermissionAttribute : Attribute, IAsyncAuthorizationFilter
             return;
         }
 
+        // Keep the application's established global Super Admin privilege.
+        if (user.IsInRole("Super Admin") || user.IsInRole("SUPERADMIN")) return;
+
         var userIdClaim = user.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(userIdClaim, out var userId))
         {

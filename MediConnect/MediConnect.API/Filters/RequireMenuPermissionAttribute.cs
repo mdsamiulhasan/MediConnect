@@ -44,6 +44,9 @@ public class RequireMenuPermissionAttribute : Attribute, IAsyncAuthorizationFilt
             return;
         }
 
+        // Super Admin is an explicit global bypass, independent of menu seed rows.
+        if (user.IsInRole("SuperAdmin") || user.IsInRole("SUPERADMIN")) return;
+
         var userIdClaim = user.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(userIdClaim, out var userId) || userId <= 0)
         {

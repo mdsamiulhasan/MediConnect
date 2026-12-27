@@ -1,4 +1,5 @@
 using MediConnect.UI.Services;
+using MediConnect.UI.Filters;
 using Microsoft.AspNetCore.Http;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,8 +16,12 @@ builder.WebHost.ConfigureKestrel(options =>
 // ==========================================
 // 1. Add Services to the Container
 // ==========================================
+builder.Services.AddScoped<MenuPagePermissionFilter>();
 builder.Services.AddControllersWithViews(options =>
-    options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
+{
+    options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
+    options.Filters.AddService<MenuPagePermissionFilter>();
+});
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddDistributedMemoryCache();
 
