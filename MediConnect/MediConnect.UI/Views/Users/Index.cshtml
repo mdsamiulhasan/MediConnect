@@ -20,7 +20,7 @@
             {
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light"><tr><th class="ps-4">ID</th><th>Name</th><th>User Name</th><th>Email</th><th>Phone</th><th>Roles</th><th>Status</th><th>Last Login</th><th>Menu Permissions</th></tr></thead>
+                        <thead class="table-light"><tr><th class="ps-4">ID</th><th>Name</th><th>User Name</th><th>Email</th><th>Phone</th><th>Roles</th><th>Status</th><th class="pe-4">Last Login</th></tr></thead>
                         <tbody>
                         @foreach (var u in Model)
                         {
@@ -32,8 +32,7 @@
                                 <td>@(u.Phone ?? "-")</td>
                                 <td>@(string.IsNullOrWhiteSpace(u.Roles) ? "-" : u.Roles)</td>
                                 <td>@if (u.IsDeleted) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Deleted</span> } else if (u.IsActive) { <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span> } else { <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Inactive</span> }</td>
-                                <td>@(u.LastLoginAt?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
-                                <td><button type="button" class="btn btn-sm btn-outline-primary menu-permission-button" data-user-id="@u.UserId" data-user-name="@u.FullName">Menu Permission</button></td>
+                                <td class="pe-4">@(u.LastLoginAt?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
                             </tr>
                         }
                         </tbody>
@@ -51,6 +50,7 @@
 </div></div></div>
 @Html.AntiForgeryToken()
 @if (ViewContext.HttpContext.User.Identity?.IsAuthenticated == true) { }
+@section Scripts {
 <script>
 (() => {
  let userId=0, allMenus=[], selected=new Set(), editMode=false;
@@ -76,3 +76,4 @@
  document.getElementById('saveUserMenus').onclick=async()=>{selected=new Set([...list.querySelectorAll('.menu-check:checked')].map(x=>Number(x.value)));const payload=allMenus.map(m=>({menuId:m.menuId,canView:selected.has(m.menuId),canAdd:false,canEdit:false,canDelete:false,canExport:false}));try{const r=await fetch(`/Users/SaveMenuPermissions?id=${userId}`,{method:'POST',headers:{'Content-Type':'application/json','RequestVerificationToken':document.querySelector('input[name="__RequestVerificationToken"]').value},body:JSON.stringify(payload)});if(!r.ok)throw Error('Unable to save menu permissions.');modal.hide();}catch(e){document.getElementById('menuPermissionError').textContent=e.message;}};
 })();
 </script>
+}

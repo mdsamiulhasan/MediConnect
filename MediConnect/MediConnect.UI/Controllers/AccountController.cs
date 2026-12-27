@@ -23,21 +23,24 @@ public class AccountController : Controller
 
     private readonly AuthApiClient _authApiClient;
     private readonly UserSessionService _userSession;
+    private readonly MenuApiClient _menuApiClient;
 
     public AccountController(
         AuthApiClient authApiClient,
-        UserSessionService userSession)
+        UserSessionService userSession,
+        MenuApiClient menuApiClient)
     {
         _authApiClient = authApiClient;
         _userSession = userSession;
+        _menuApiClient = menuApiClient;
     }
 
     [HttpGet]
-    public IActionResult Login(string? returnUrl = null)
+    public async Task<IActionResult> Login(string? returnUrl = null)
     {
         if (_userSession.IsAuthenticated)
         {
-            return RedirectAfterLogin(returnUrl);
+            return await RedirectAfterLoginAsync(returnUrl);
         }
 
         ViewData["ReturnUrl"] = returnUrl;
@@ -73,10 +76,10 @@ public class AccountController : Controller
 
         _userSession.SignIn(result);
 
-        return RedirectAfterLogin(returnUrl);
+        return await RedirectAfterLoginAsync(returnUrl);
     }
 
-    private IActionResult RedirectAfterLogin(string? returnUrl)
+    private async Task<IActionResult> RedirectAfterLoginAsync(string? returnUrl)
     {
         if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
         {
@@ -88,8 +91,30 @@ public class AccountController : Controller
             return RedirectToAction("Index", "Dashboard");
         }
 
-        // Non-admin users land on the public home page (admin dashboard is SuperAdmin-only).
+        // Role-based admin users land on their first authorized menu. The dashboard remains
+        // SuperAdmin-only, so assistants and other roles must not be redirected there.
+        if (_userSession.Roles.Count > 0)
+        {
+            var menus = await _menuApiClient.GetMyMenusAsync(_userSession.GetAccessToken(), HttpContext.RequestAborted);
+            if (menus.IsSuccess)
+            {
+                var firstUrl = FindFirstMenuUrl(menus.Menus);
+                if (firstUrl != null && Url.IsLocalUrl(firstUrl)) return Redirect(firstUrl);
+            }
+        }
+
         return RedirectToAction("Index", "Home");
+    }
+
+    private static string? FindFirstMenuUrl(IEnumerable<UserMenuVM> menus)
+    {
+        foreach (var menu in menus.OrderBy(m => m.SortOrder).ThenBy(m => m.MenuName))
+        {
+            if (!string.IsNullOrWhiteSpace(menu.MenuUrl)) return menu.MenuUrl;
+            var childUrl = FindFirstMenuUrl(menu.Children);
+            if (childUrl != null) return childUrl;
+        }
+        return null;
     }
 
     [HttpGet]
@@ -97,7 +122,7 @@ public class AccountController : Controller
     {
         if (_userSession.IsAuthenticated)
         {
-            return RedirectAfterLogin(null);
+            return RedirectToAction("Index", "Home");
         }
 
         return View(new ForgotPasswordViewModel());

@@ -1,0 +1,28 @@
+@model List<MediConnect.UI.Models.Menu.MenuVM>
+@{ ViewData["Title"] = "Role Menu Permissions"; var assigned = (HashSet<int>)ViewBag.AssignedMenuIds; var roleId = (int)ViewBag.RoleId; }
+<div class="container py-4">
+  <h1 class="h3">Role Menu Permissions</h1>
+  @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
+  @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger">@TempData["ErrorMessage"]</div> }
+  <p class="text-muted">Assignments apply to every active user with this role. Existing grants from other roles remain effective.</p>
+  <form asp-action="SaveMenuPermissions" asp-route-id="@roleId" method="post">
+    @Html.AntiForgeryToken()
+    <div class="d-flex gap-2 mb-3"><button type="button" class="btn btn-sm btn-outline-secondary" id="selectAll">Select All</button><button type="button" class="btn btn-sm btn-outline-secondary" id="clearAll">Deselect All</button></div>
+    @{ var parents = Model.Where(m => !m.ParentMenuId.HasValue).ToList(); }
+    @foreach (var parent in parents)
+    {
+      var children = Model.Where(m => m.ParentMenuId == parent.MenuId).ToList();
+      <section class="card mb-3"><div class="card-header fw-semibold">@parent.MenuName</div><div class="card-body">
+        @foreach (var menu in new[] { parent }.Concat(children))
+        {
+          <label class="form-check d-block"><input class="form-check-input role-menu-check" type="checkbox" name="menuIds" value="@menu.MenuId" checked="@(assigned.Contains(menu.MenuId))" /><span class="form-check-label">@menu.MenuName</span></label>
+        }
+      </div></section>
+    }
+    <button class="btn btn-primary" type="submit">Save Permissions</button> <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+  </form>
+</div>
+@section Scripts { <script>
+document.getElementById('selectAll').addEventListener('click',()=>document.querySelectorAll('.role-menu-check').forEach(x=>x.checked=true));
+document.getElementById('clearAll').addEventListener('click',()=>document.querySelectorAll('.role-menu-check').forEach(x=>x.checked=false));
+</script> }

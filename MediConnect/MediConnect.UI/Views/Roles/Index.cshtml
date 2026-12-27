@@ -34,6 +34,8 @@
                                 <td>@(r.IsSystemRole ? "Yes" : "No")</td>
                                 <td>@if (r.IsActive) { <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span> } else { <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Inactive</span> }</td>
                                 <td class="text-end pe-4">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="MenuPermissions" asp-route-id="@r.RoleId">Menu Permissions</a>
+                                    <a class="btn btn-sm btn-outline-success" asp-action="CreateAccount" asp-route-id="@r.RoleId">Create Account</a>
                                     <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@r.RoleId">Edit</a>
                                     <form asp-action="SetStatus" method="post" class="d-inline">
                                         @Html.AntiForgeryToken()

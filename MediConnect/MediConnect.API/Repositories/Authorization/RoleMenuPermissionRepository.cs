@@ -330,33 +330,6 @@ ORDER BY ISNULL(m.ParentMenuId, m.MenuId), m.SortOrder, m.MenuName", connection)
             }
         }
 
-        using (var individualCommand = new SqlCommand(@"
-SELECT m.MenuId,m.ParentMenuId,m.MenuName,m.MenuCode,m.MenuUrl,m.Icon,m.SortOrder,
-       p.CanView,p.CanAdd,p.CanEdit,p.CanDelete,p.CanExport
-FROM dbo.UserMenuPermissions p
-JOIN dbo.Menus m ON m.MenuId=p.MenuId
-JOIN dbo.AppUsers u ON u.UserId=p.UserId
-WHERE p.UserId=@UserId AND u.IsActive=1 AND u.IsDeleted=0
-  AND m.IsActive=1 AND m.IsVisible=1 AND p.CanView=1", connection))
-        {
-            individualCommand.Parameters.AddWithValue("@UserId", userId);
-            using var individualReader = await individualCommand.ExecuteReaderAsync();
-            while (await individualReader.ReadAsync())
-            {
-                var menuId = individualReader.GetInt32(individualReader.GetOrdinal("MenuId"));
-                var existing = menus.FirstOrDefault(m => m.MenuId == menuId);
-                if (existing != null)
-                {
-                    existing.CanView |= individualReader.GetBoolean(individualReader.GetOrdinal("CanView"));
-                    existing.CanAdd |= individualReader.GetBoolean(individualReader.GetOrdinal("CanAdd"));
-                    existing.CanEdit |= individualReader.GetBoolean(individualReader.GetOrdinal("CanEdit"));
-                    existing.CanDelete |= individualReader.GetBoolean(individualReader.GetOrdinal("CanDelete"));
-                    existing.CanExport |= individualReader.GetBoolean(individualReader.GetOrdinal("CanExport"));
-                }
-                else menus.Add(new UserMenuVM { MenuId=menuId, ParentMenuId=individualReader.IsDBNull(individualReader.GetOrdinal("ParentMenuId")) ? null : individualReader.GetInt32(individualReader.GetOrdinal("ParentMenuId")), MenuName=individualReader.GetString(individualReader.GetOrdinal("MenuName")), MenuCode=individualReader.GetString(individualReader.GetOrdinal("MenuCode")), MenuUrl=individualReader.IsDBNull(individualReader.GetOrdinal("MenuUrl")) ? null : individualReader.GetString(individualReader.GetOrdinal("MenuUrl")), Icon=individualReader.IsDBNull(individualReader.GetOrdinal("Icon")) ? null : individualReader.GetString(individualReader.GetOrdinal("Icon")), SortOrder=individualReader.GetInt32(individualReader.GetOrdinal("SortOrder")), CanView=individualReader.GetBoolean(individualReader.GetOrdinal("CanView")), CanAdd=individualReader.GetBoolean(individualReader.GetOrdinal("CanAdd")), CanEdit=individualReader.GetBoolean(individualReader.GetOrdinal("CanEdit")), CanDelete=individualReader.GetBoolean(individualReader.GetOrdinal("CanDelete")), CanExport=individualReader.GetBoolean(individualReader.GetOrdinal("CanExport")) });
-            }
-        }
-
         return menus;
     }
 
@@ -453,14 +426,6 @@ SELECT CASE WHEN EXISTS
       AND m.MenuId = @MenuId
       AND m.IsActive = 1
       AND rmp.{columnName} = 1
-)
-OR EXISTS
-(
-    SELECT 1 FROM dbo.UserMenuPermissions ump
-    JOIN dbo.AppUsers u ON u.UserId=ump.UserId
-    JOIN dbo.Menus m ON m.MenuId=ump.MenuId
-    WHERE ump.UserId=@UserId AND u.IsActive=1 AND u.IsDeleted=0 AND m.IsActive=1
-      AND ump.{columnName} = 1
 ) THEN 1 ELSE 0 END", connection);
 
         command.Parameters.AddWithValue("@UserId", userId);

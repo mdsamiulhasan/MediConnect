@@ -14,6 +14,24 @@ public class AuthApiClient
         _logger = logger;
     }
 
+    public async Task<(bool Ok, int? UserId, string Message)> RegisterAccountAsync(object payload, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync("/api/auth/register", payload, cancellationToken);
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
+            var root = document.RootElement;
+            var message = root.TryGetProperty("message", out var m) ? m.GetString() ?? "" : "Registration failed.";
+            int? id = root.TryGetProperty("data", out var data) && data.TryGetProperty("userId", out var userId) ? userId.GetInt32() : null;
+            return (response.IsSuccessStatusCode, id, message);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or JsonException or OperationCanceledException)
+        {
+            _logger.LogError(exception, "Role account registration request failed.");
+            return (false, null, "Unable to complete account registration.");
+        }
+    }
+
     public async Task<LoginResult> LoginAsync(
         string userNameOrEmail,
         string password,

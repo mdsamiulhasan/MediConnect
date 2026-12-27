@@ -1,8 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using MediConnect.UI.Models.Menu;
-using System.Net.Http.Json;
-using System.Text.Json;
 
 namespace MediConnect.UI.Services;
 
@@ -40,6 +38,36 @@ public class MenuAdminApiClient
         using var req = new HttpRequestMessage(HttpMethod.Put, $"/api/users/{userId}/menu-permissions") { Content = JsonContent.Create(new { permissions }) }; AddAuth(req, token);
         using var res = await _http.SendAsync(req); return res.IsSuccessStatusCode;
     }
+
+    public async Task<(bool Ok, List<RoleMenuGrantVM>? Data)> GetRolePermissionsAsync(int roleId, string? token)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"/api/roles/{roleId}/menus"); AddAuth(req, token);
+        using var res = await _http.SendAsync(req);
+        return res.IsSuccessStatusCode ? (true, await res.Content.ReadFromJsonAsync<List<RoleMenuGrantVM>>() ?? new()) : (false, null);
+    }
+
+    public async Task<bool> SaveRolePermissionsAsync(int roleId, List<int> menuIds, string? token)
+    {
+        // Existing role API exposes bulk assignment. Remove deselected existing rows first,
+        // then bulk assign selected menus; role authorization remains in the API.
+        var (ok, existing) = await GetRolePermissionsAsync(roleId, token); if (!ok || existing == null) return false;
+        foreach (var row in existing.Where(x => !menuIds.Contains(x.MenuId)))
+        {
+            using var del = new HttpRequestMessage(HttpMethod.Delete, $"/api/roles/{roleId}/menus/{row.MenuId}"); AddAuth(del, token);
+            using var response = await _http.SendAsync(del); if (!response.IsSuccessStatusCode) return false;
+        }
+        foreach (var row in existing.Where(x => menuIds.Contains(x.MenuId))) menuIds.Remove(row.MenuId);
+        if (menuIds.Count == 0) return true;
+        using var req = new HttpRequestMessage(HttpMethod.Post, $"/api/roles/{roleId}/menus/bulk") { Content = JsonContent.Create(new { menuIds, canView = true }) }; AddAuth(req, token);
+        using var res = await _http.SendAsync(req); return res.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> AssignRoleAsync(int userId, int roleId, string? token)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Post, $"/api/users/{userId}/roles") { Content = JsonContent.Create(roleId) }; AddAuth(req, token);
+        using var res = await _http.SendAsync(req); return res.IsSuccessStatusCode;
+    }
 }
 
 public class UserMenuGrantVM { public int UserId { get; set; } public int MenuId { get; set; } public bool CanView { get; set; } public bool CanAdd { get; set; } public bool CanEdit { get; set; } public bool CanDelete { get; set; } public bool CanExport { get; set; } }
+public class RoleMenuGrantVM { public int RoleMenuPermissionId { get; set; } public int RoleId { get; set; } public int MenuId { get; set; } public bool CanView { get; set; } public bool CanAdd { get; set; } public bool CanEdit { get; set; } public bool CanDelete { get; set; } public bool CanExport { get; set; } }
