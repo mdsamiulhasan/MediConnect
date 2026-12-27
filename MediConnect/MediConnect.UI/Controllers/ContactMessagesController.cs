@@ -17,7 +17,7 @@ public class ContactMessagesController : Controller
     private IActionResult? EnsureAuthenticated()
     {
         if (!_userSession.IsAuthenticated) return RedirectToAction("Login", "Account");
-        if (!_userSession.IsSuperAdmin) return Forbid();
+        if (!_userSession.IsSuperAdmin) return StatusCode(StatusCodes.Status403Forbidden);
         return null;
     }
 

@@ -9,7 +9,6 @@ namespace MediConnect.API.Controllers;
 [ApiController]
 [Route("api/dashboard")]
 [Authorize]
-[RequirePermission("DASHBOARD.VIEW")]
 [RequireMenuPermission("VIEW", "DASHBOARD")]
 public sealed class DashboardController : ControllerBase
 {

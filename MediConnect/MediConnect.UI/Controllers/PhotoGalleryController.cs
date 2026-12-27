@@ -1,4 +1,4 @@
-﻿using MediConnect.UI.Models.DoctorContent;
+using MediConnect.UI.Models.DoctorContent;
 using MediConnect.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -23,7 +23,7 @@ public class PhotoGalleryController : Controller
     private IActionResult? EnsureAuth()
     {
         if (!_session.IsAuthenticated) return RedirectToAction("Login", "Account");
-        if (!_session.IsDoctor && !_session.IsSuperAdmin) return Forbid();
+        if (!_session.IsDoctor && !_session.IsSuperAdmin) return StatusCode(StatusCodes.Status403Forbidden);
         return null;
     }
 

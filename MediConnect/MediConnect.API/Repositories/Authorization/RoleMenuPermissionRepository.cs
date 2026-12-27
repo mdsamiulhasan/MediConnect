@@ -435,6 +435,33 @@ SELECT CASE WHEN EXISTS
         return Convert.ToInt32(result) == 1;
     }
 
+    public async Task<bool> HasMenuPermissionAsync(int userId, string menuCode, string permission)
+    {
+        if (userId <= 0 || string.IsNullOrWhiteSpace(menuCode)) return false;
+        var columnName = permission.Trim().ToUpperInvariant() switch
+        {
+            "VIEW" => "CanView", "ADD" => "CanAdd", "EDIT" => "CanEdit", "DELETE" => "CanDelete", "EXPORT" => "CanExport", _ => null
+        };
+        if (columnName == null) return false;
+        using var connection = _connectionFactory.GetConnection();
+        await connection.OpenAsync();
+        using var command = new SqlCommand($@"
+SELECT CASE WHEN EXISTS
+(
+    SELECT 1 FROM dbo.AppUsers u
+    JOIN dbo.UserRoles ur ON ur.UserId=u.UserId
+    JOIN dbo.Roles r ON r.RoleId=ur.RoleId
+    JOIN dbo.RoleMenuPermissions rmp ON rmp.RoleId=r.RoleId
+    JOIN dbo.Menus m ON m.MenuId=rmp.MenuId
+    WHERE u.UserId=@UserId AND u.IsActive=1 AND u.IsDeleted=0
+      AND r.IsActive=1 AND m.IsActive=1 AND m.MenuCode=@MenuCode
+      AND rmp.{columnName}=1
+) THEN 1 ELSE 0 END", connection);
+        command.Parameters.AddWithValue("@UserId", userId);
+        command.Parameters.AddWithValue("@MenuCode", menuCode.Trim().ToUpperInvariant());
+        return Convert.ToInt32(await command.ExecuteScalarAsync()) == 1;
+    }
+
     private async Task<bool> ExistsAsync(int roleId, int menuId, SqlTransaction transaction)
     {
         using var command = new SqlCommand(@"

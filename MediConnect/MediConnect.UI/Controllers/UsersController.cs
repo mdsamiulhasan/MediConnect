@@ -14,7 +14,7 @@ public class UsersController : Controller
     public async Task<IActionResult> Index()
     {
         if (!_session.IsAuthenticated) return RedirectToAction("Login", "Account");
-        if (!_session.IsSuperAdmin) return Forbid();
+        if (!_session.IsSuperAdmin) return StatusCode(StatusCodes.Status403Forbidden);
         var (ok, data, error) = await _users.GetAllAsync(_session.GetAccessToken());
         ViewBag.ErrorMessage = ok ? null : error;
         return View(data ?? new List<UserListVM>());
@@ -23,7 +23,7 @@ public class UsersController : Controller
     [HttpGet]
     public async Task<IActionResult> MenuPermissions(int id)
     {
-        if (!_session.IsAuthenticated) return Unauthorized(); if (!_session.IsSuperAdmin) return Forbid();
+        if (!_session.IsAuthenticated) return Unauthorized(); if (!_session.IsSuperAdmin) return StatusCode(StatusCodes.Status403Forbidden);
         var token = _session.GetAccessToken();
         var (menusOk, menus, _) = await _menus.GetAllAsync(token, false);
         var (grantsOk, grants) = await _menus.GetUserPermissionsAsync(id, token);
@@ -34,7 +34,7 @@ public class UsersController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveMenuPermissions(int id, [FromBody] List<UserMenuGrantVM> grants)
     {
-        if (!_session.IsAuthenticated) return Unauthorized(); if (!_session.IsSuperAdmin) return Forbid();
+        if (!_session.IsAuthenticated) return Unauthorized(); if (!_session.IsSuperAdmin) return StatusCode(StatusCodes.Status403Forbidden);
         return await _menus.SaveUserPermissionsAsync(id, grants ?? new(), _session.GetAccessToken()) ? Ok() : StatusCode(502);
     }
 }

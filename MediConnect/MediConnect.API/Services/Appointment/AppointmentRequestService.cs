@@ -16,7 +16,7 @@ public class AppointmentRequestService
     private readonly AppointmentRequestRepository _repo;
     private readonly AppointmentRepository _appointmentRepository;
     private readonly PatientRepository _patientRepository;
-    private readonly UserRoleRepository _userRoleRepository;
+    private readonly RoleMenuPermissionRepository _roleMenuPermissionRepository;
     private readonly DbConnectionFactory _db;
     private static readonly HashSet<string> AllowedStatuses = new(StringComparer.OrdinalIgnoreCase)
         { "Pending", "Confirmed", "Rejected", "Completed", "Cancelled" };
@@ -25,30 +25,26 @@ public class AppointmentRequestService
         AppointmentRequestRepository repo,
         AppointmentRepository appointmentRepository,
         PatientRepository patientRepository,
-        UserRoleRepository userRoleRepository,
+        RoleMenuPermissionRepository roleMenuPermissionRepository,
         DbConnectionFactory db)
     {
         _repo = repo;
         _appointmentRepository = appointmentRepository;
         _patientRepository = patientRepository;
-        _userRoleRepository = userRoleRepository;
+        _roleMenuPermissionRepository = roleMenuPermissionRepository;
         _db = db;
     }
 
-    private static bool IsSuperAdmin(List<Role> roles) => roles.Any(r => r.IsActive && string.Equals(r.NormalizedRoleName, "SUPERADMIN", StringComparison.OrdinalIgnoreCase));
-
     public async Task<(bool Ok, string? Error, List<AppointmentRequestVM>? Data)> GetAllAsync(int callerUserId, string? status, string? search, DateTime? fromDate = null, DateTime? toDate = null)
     {
-        var roles = await _userRoleRepository.GetUserRolesAsync(callerUserId);
-        if (!IsSuperAdmin(roles)) return (false, "Access denied.", null);
+        if (!await _roleMenuPermissionRepository.HasMenuPermissionAsync(callerUserId, "APPOINTMENT_REQUESTS", "VIEW")) return (false, "Access denied.", null);
         var list = await _repo.GetAllAsync(status, search, fromDate, toDate);
         return (true, null, list.Select(Map).ToList());
     }
 
     public async Task<(bool Ok, string? Error, AppointmentRequestVM? Data)> GetByIdAsync(long id, int callerUserId)
     {
-        var roles = await _userRoleRepository.GetUserRolesAsync(callerUserId);
-        if (!IsSuperAdmin(roles)) return (false, "Access denied.", null);
+        if (!await _roleMenuPermissionRepository.HasMenuPermissionAsync(callerUserId, "APPOINTMENT_REQUESTS", "VIEW")) return (false, "Access denied.", null);
         var item = await _repo.GetByIdAsync(id);
         if (item == null) return (false, "Appointment request not found.", null);
         return (true, null, Map(item));
@@ -74,15 +70,13 @@ public class AppointmentRequestService
 
     public async Task<(bool Ok, string Message)> UpdateStatusAsync(long id, int callerUserId, string status, string? adminNotes)
     {
-        var roles = await _userRoleRepository.GetUserRolesAsync(callerUserId);
-        if (!IsSuperAdmin(roles)) return (false, "Access denied.");
+        if (!await _roleMenuPermissionRepository.HasMenuPermissionAsync(callerUserId, "APPOINTMENT_REQUESTS", "EDIT")) return (false, "Access denied.");
         return await UpdateStatusCoreAsync(id, callerUserId, status, adminNotes);
     }
 
     public async Task<(bool Ok, string Message, int Confirmed, int Skipped, int Failed)> BulkConfirmAsync(int callerUserId, List<long> ids)
     {
-        var roles = await _userRoleRepository.GetUserRolesAsync(callerUserId);
-        if (!IsSuperAdmin(roles)) return (false, "Access denied.", 0, 0, 0);
+        if (!await _roleMenuPermissionRepository.HasMenuPermissionAsync(callerUserId, "APPOINTMENT_REQUESTS", "EDIT")) return (false, "Access denied.", 0, 0, 0);
 
         var uniqueIds = ids?.Where(x => x > 0).Distinct().ToList() ?? new List<long>();
         if (uniqueIds.Count == 0) return (false, "Select at least one appointment request.", 0, 0, 0);

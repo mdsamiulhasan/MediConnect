@@ -34,7 +34,7 @@ public class NoticeBoardController : Controller
         if (status is MenuApiStatus.Unauthorized or MenuApiStatus.NotAuthenticated)
             return (RedirectToAction("Login", "Account"), null, string.Empty);
         if (status != MenuApiStatus.Success || perms == null)
-            return (Forbid(), null, string.Empty);
+            return (StatusCode(StatusCodes.Status403Forbidden), null, string.Empty);
 
         var allowed = action switch
         {
@@ -45,7 +45,7 @@ public class NoticeBoardController : Controller
             _ => false
         };
 
-        return allowed ? (null, perms, token) : (Forbid(), perms, token);
+        return allowed ? (null, perms, token) : (StatusCode(StatusCodes.Status403Forbidden), perms, token);
     }
 
     [HttpGet]
@@ -64,7 +64,7 @@ public class NoticeBoardController : Controller
             token, search, category, priority, status, HttpContext.RequestAborted);
 
         if (statusCode == HttpStatusCode.Unauthorized) return RedirectToAction("Login", "Account");
-        if (statusCode == HttpStatusCode.Forbidden) return Forbid();
+        if (statusCode == HttpStatusCode.Forbidden) return StatusCode(StatusCodes.Status403Forbidden);
 
         ViewBag.ErrorMessage = ok ? null : error;
         return View(data ?? new List<NoticeBoardVM>());
@@ -78,7 +78,7 @@ public class NoticeBoardController : Controller
 
         var (ok, statusCode, data, error) = await _api.GetByIdAsync(id, token, HttpContext.RequestAborted);
         if (statusCode == HttpStatusCode.Unauthorized) return RedirectToAction("Login", "Account");
-        if (statusCode == HttpStatusCode.Forbidden) return Forbid();
+        if (statusCode == HttpStatusCode.Forbidden) return StatusCode(StatusCodes.Status403Forbidden);
         if (!ok || data == null)
         {
             TempData["ErrorMessage"] = error ?? "Notice not found.";
@@ -109,7 +109,7 @@ public class NoticeBoardController : Controller
 
         var (ok, statusCode, _, error) = await _api.CreateAsync(model, token, HttpContext.RequestAborted);
         if (statusCode == HttpStatusCode.Unauthorized) return RedirectToAction("Login", "Account");
-        if (statusCode == HttpStatusCode.Forbidden) return Forbid();
+        if (statusCode == HttpStatusCode.Forbidden) return StatusCode(StatusCodes.Status403Forbidden);
         if (!ok)
         {
             ModelState.AddModelError(string.Empty, error ?? "Unable to create notice.");
@@ -128,7 +128,7 @@ public class NoticeBoardController : Controller
 
         var (ok, statusCode, data, error) = await _api.GetByIdAsync(id, token, HttpContext.RequestAborted);
         if (statusCode == HttpStatusCode.Unauthorized) return RedirectToAction("Login", "Account");
-        if (statusCode == HttpStatusCode.Forbidden) return Forbid();
+        if (statusCode == HttpStatusCode.Forbidden) return StatusCode(StatusCodes.Status403Forbidden);
         if (!ok || data == null)
         {
             TempData["ErrorMessage"] = error ?? "Notice not found.";
@@ -162,7 +162,7 @@ public class NoticeBoardController : Controller
 
         var (ok, statusCode, error) = await _api.UpdateAsync(id, model, token, HttpContext.RequestAborted);
         if (statusCode == HttpStatusCode.Unauthorized) return RedirectToAction("Login", "Account");
-        if (statusCode == HttpStatusCode.Forbidden) return Forbid();
+        if (statusCode == HttpStatusCode.Forbidden) return StatusCode(StatusCodes.Status403Forbidden);
         if (!ok)
         {
             ModelState.AddModelError(string.Empty, error ?? "Unable to update notice.");
@@ -182,7 +182,7 @@ public class NoticeBoardController : Controller
 
         var (ok, statusCode, error) = await _api.SetPublishedAsync(id, isPublished, token, HttpContext.RequestAborted);
         if (statusCode == HttpStatusCode.Unauthorized) return RedirectToAction("Login", "Account");
-        if (statusCode == HttpStatusCode.Forbidden) return Forbid();
+        if (statusCode == HttpStatusCode.Forbidden) return StatusCode(StatusCodes.Status403Forbidden);
 
         TempData[ok ? "SuccessMessage" : "ErrorMessage"] = ok
             ? (isPublished ? "Notice published." : "Notice moved to draft.")
@@ -202,7 +202,7 @@ public class NoticeBoardController : Controller
 
         var (ok, statusCode, error) = await _api.SetPinnedAsync(id, isPinned, token, HttpContext.RequestAborted);
         if (statusCode == HttpStatusCode.Unauthorized) return RedirectToAction("Login", "Account");
-        if (statusCode == HttpStatusCode.Forbidden) return Forbid();
+        if (statusCode == HttpStatusCode.Forbidden) return StatusCode(StatusCodes.Status403Forbidden);
 
         TempData[ok ? "SuccessMessage" : "ErrorMessage"] = ok
             ? (isPinned ? "Notice pinned." : "Notice unpinned.")
@@ -222,7 +222,7 @@ public class NoticeBoardController : Controller
 
         var (ok, statusCode, error) = await _api.DeleteAsync(id, token, HttpContext.RequestAborted);
         if (statusCode == HttpStatusCode.Unauthorized) return RedirectToAction("Login", "Account");
-        if (statusCode == HttpStatusCode.Forbidden) return Forbid();
+        if (statusCode == HttpStatusCode.Forbidden) return StatusCode(StatusCodes.Status403Forbidden);
 
         TempData[ok ? "SuccessMessage" : "ErrorMessage"] = ok
             ? "Notice deleted successfully."

@@ -1,4 +1,4 @@
-﻿using MediConnect.UI.Models.Doctor;
+using MediConnect.UI.Models.Doctor;
 using MediConnect.UI.Models.DoctorContent;
 using MediConnect.UI.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -75,7 +75,7 @@ public class DoctorContentController : Controller
         }
         if (!_userSession.IsDoctor && !_userSession.IsSuperAdmin)
         {
-            return Forbid();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
         return null;
     }
@@ -87,8 +87,8 @@ public class DoctorContentController : Controller
         var result = await LoadContentMenuPermissionsAsync();
         if (result.Status == MenuApiStatus.Unauthorized || result.Status == MenuApiStatus.NotAuthenticated)
             return RedirectToAction("Login", "Account");
-        if (!result.IsSuccess) return Forbid();
-        if (!HasRequestedPermission(permission)) return Forbid();
+        if (!result.IsSuccess) return StatusCode(StatusCodes.Status403Forbidden);
+        if (!HasRequestedPermission(permission)) return StatusCode(StatusCodes.Status403Forbidden);
         return null;
     }
 
@@ -558,7 +558,7 @@ public class DoctorContentController : Controller
         if (upstream.StatusCode == System.Net.HttpStatusCode.Forbidden)
         {
             upstream.Dispose();
-            return Forbid();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
         if (upstream.StatusCode == System.Net.HttpStatusCode.NotFound)
         {

@@ -1,4 +1,4 @@
-﻿using MediConnect.UI.Services;
+using MediConnect.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MediConnect.UI.Controllers;
@@ -17,7 +17,6 @@ public class AppointmentRequestController : Controller
     private IActionResult? EnsureAuthenticated()
     {
         if (!_userSession.IsAuthenticated) return RedirectToAction("Login", "Account");
-        if (!_userSession.IsSuperAdmin) return Forbid();
         return null;
     }
 

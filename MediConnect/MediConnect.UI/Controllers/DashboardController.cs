@@ -25,15 +25,13 @@ public sealed class DashboardController : Controller
     public async Task<IActionResult> Index(string? period, string? from, string? to)
     {
         if (!_userSession.IsAuthenticated) return RedirectToAction("Login", "Account");
-        if (!_userSession.IsSuperAdmin) return Forbid();
-
         var token = _userSession.GetAccessToken();
         var (permissionStatus, permissions) = await _menuApiClient.GetMyMenuPermissionsAsync(
             "DASHBOARD", token, HttpContext.RequestAborted);
         if (permissionStatus is MenuApiStatus.Unauthorized or MenuApiStatus.NotAuthenticated)
             return RedirectToAction("Login", "Account");
         if (permissionStatus != MenuApiStatus.Success || permissions?.CanView != true)
-            return Forbid();
+            return StatusCode(StatusCodes.Status403Forbidden);
 
         if (!TryResolveDateRange(period, from, to, out var selectedPeriod, out var dateFrom, out var dateTo, out var error))
             return BadRequest(new { message = error });
@@ -50,7 +48,7 @@ public sealed class DashboardController : Controller
         if (result.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             return RedirectToAction("Login", "Account");
         if (result.StatusCode == System.Net.HttpStatusCode.Forbidden)
-            return Forbid();
+            return StatusCode(StatusCodes.Status403Forbidden);
 
         page.Overview = result.Data;
         page.ErrorMessage = result.Error;

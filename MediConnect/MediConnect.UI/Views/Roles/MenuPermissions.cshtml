@@ -1,5 +1,5 @@
 @model List<MediConnect.UI.Models.Menu.MenuVM>
-@{ ViewData["Title"] = "Role Menu Permissions"; var assigned = (HashSet<int>)ViewBag.AssignedMenuIds; var roleId = (int)ViewBag.RoleId; }
+@{ ViewData["Title"] = "Role Menu Permissions"; var assigned = (Dictionary<int, MediConnect.UI.Services.RoleMenuGrantVM>)ViewBag.AssignedPermissions; var roleId = (int)ViewBag.RoleId; var index = 0; }
 <div class="container py-4">
   <h1 class="h3">Role Menu Permissions</h1>
   @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
@@ -15,7 +15,16 @@
       <section class="card mb-3"><div class="card-header fw-semibold">@parent.MenuName</div><div class="card-body">
         @foreach (var menu in new[] { parent }.Concat(children))
         {
-          <label class="form-check d-block"><input class="form-check-input role-menu-check" type="checkbox" name="menuIds" value="@menu.MenuId" checked="@(assigned.Contains(menu.MenuId))" /><span class="form-check-label">@menu.MenuName</span></label>
+          var grant = assigned.TryGetValue(menu.MenuId, out var existing) ? existing : new MediConnect.UI.Services.RoleMenuGrantVM { MenuId = menu.MenuId };
+          <input type="hidden" name="permissions[@index].MenuId" value="@menu.MenuId" />
+          <div class="border rounded p-2 mb-2"><strong>@menu.MenuName</strong><div class="d-flex flex-wrap gap-3 mt-2">
+            @foreach (var action in new[] { ("View", grant.CanView), ("Add", grant.CanAdd), ("Edit", grant.CanEdit), ("Delete", grant.CanDelete), ("Export", grant.CanExport) })
+            {
+              var property = "Can" + action.Item1;
+              <label class="form-check"><input class="form-check-input role-menu-check" type="checkbox" name="permissions[@index].@property" value="true" checked="@(action.Item2 ? "checked" : null)" /><span class="form-check-label">@action.Item1</span></label>
+            }
+          </div></div>
+          index++;
         }
       </div></section>
     }

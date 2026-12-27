@@ -43,8 +43,7 @@ public sealed class DashboardService
     {
         if (callerUserId <= 0 || !await _roleMenuPermissionRepository.IsUserActiveAsync(callerUserId))
             throw new UnauthorizedAccessException();
-        var roles = await _userRoleRepository.GetUserRolesAsync(callerUserId);
-        if (!roles.Any(role => role.IsActive && string.Equals(role.NormalizedRoleName, "SUPERADMIN", StringComparison.OrdinalIgnoreCase)))
+        if (!await _roleMenuPermissionRepository.HasMenuPermissionAsync(callerUserId, "DASHBOARD", "VIEW"))
             throw new UnauthorizedAccessException();
     }
 }

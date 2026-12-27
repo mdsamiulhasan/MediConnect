@@ -16,7 +16,7 @@ public sealed class ReportsController : Controller
             ? (!from.HasValue||!to.HasValue||from>to||to>DateOnly.FromDateTime(DateTime.UtcNow)||to!.Value.DayNumber-from!.Value.DayNumber>365)
             : from.HasValue||to.HasValue) return BadRequest("Invalid report date range.");
         var (ok, data, type, status) = await _api.CsvAsync(_session.GetAccessToken(), from, to,preset);
-        if (!ok || data is null) return status==(int)System.Net.HttpStatusCode.Forbidden?Forbid():StatusCode(status==0?503:status,"Report export is unavailable or the request was invalid.");
+        if (!ok || data is null) return status==(int)System.Net.HttpStatusCode.Forbidden?StatusCode(StatusCodes.Status403Forbidden):StatusCode(status==0?503:status,"Report export is unavailable or the request was invalid.");
         return File(data, type ?? "text/csv", "mediconnect-report.csv");
     }
 }

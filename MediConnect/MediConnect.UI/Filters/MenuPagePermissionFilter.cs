@@ -27,7 +27,7 @@ public sealed class MenuPagePermissionFilter : IAsyncAuthorizationFilter
             var route = Normalize(m.MenuUrl);
             return route.Length > 0 && (normalizedPath == route || normalizedPath.StartsWith(route + "/", StringComparison.OrdinalIgnoreCase));
         }).ToList();
-        if (matching.Count > 0 && matching.All(m => !m.CanView)) context.Result = new ForbidResult();
+        if (matching.Count > 0 && matching.All(m => !m.CanView)) context.Result = new StatusCodeResult(StatusCodes.Status403Forbidden);
     }
 
     private static IEnumerable<UserMenuVM> Flatten(IEnumerable<UserMenuVM> menus)

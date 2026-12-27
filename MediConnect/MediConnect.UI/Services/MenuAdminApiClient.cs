@@ -46,20 +46,32 @@ public class MenuAdminApiClient
         return res.IsSuccessStatusCode ? (true, await res.Content.ReadFromJsonAsync<List<RoleMenuGrantVM>>() ?? new()) : (false, null);
     }
 
-    public async Task<bool> SaveRolePermissionsAsync(int roleId, List<int> menuIds, string? token)
+    public async Task<bool> SaveRolePermissionsAsync(int roleId, List<RoleMenuGrantVM> selections, string? token)
     {
         // Existing role API exposes bulk assignment. Remove deselected existing rows first,
         // then bulk assign selected menus; role authorization remains in the API.
         var (ok, existing) = await GetRolePermissionsAsync(roleId, token); if (!ok || existing == null) return false;
-        foreach (var row in existing.Where(x => !menuIds.Contains(x.MenuId)))
+        var selected = selections.Where(x => x.CanView).GroupBy(x => x.MenuId).ToDictionary(g => g.Key, g => g.First());
+        foreach (var row in existing.Where(x => !selected.ContainsKey(x.MenuId)))
         {
             using var del = new HttpRequestMessage(HttpMethod.Delete, $"/api/roles/{roleId}/menus/{row.MenuId}"); AddAuth(del, token);
             using var response = await _http.SendAsync(del); if (!response.IsSuccessStatusCode) return false;
         }
-        foreach (var row in existing.Where(x => menuIds.Contains(x.MenuId))) menuIds.Remove(row.MenuId);
-        if (menuIds.Count == 0) return true;
-        using var req = new HttpRequestMessage(HttpMethod.Post, $"/api/roles/{roleId}/menus/bulk") { Content = JsonContent.Create(new { menuIds, canView = true }) }; AddAuth(req, token);
-        using var res = await _http.SendAsync(req); return res.IsSuccessStatusCode;
+        foreach (var selection in selected.Values)
+        {
+            var row = existing.FirstOrDefault(x => x.MenuId == selection.MenuId);
+            if (row == null)
+            {
+                using var add = new HttpRequestMessage(HttpMethod.Post, $"/api/roles/{roleId}/menus") { Content = JsonContent.Create(selection) }; AddAuth(add, token);
+                using var added = await _http.SendAsync(add); if (!added.IsSuccessStatusCode) return false;
+            }
+            else
+            {
+                using var update = new HttpRequestMessage(HttpMethod.Put, $"/api/roles/{roleId}/menus/{selection.MenuId}") { Content = JsonContent.Create(selection) }; AddAuth(update, token);
+                using var updated = await _http.SendAsync(update); if (!updated.IsSuccessStatusCode) return false;
+            }
+        }
+        return true;
     }
 
     public async Task<bool> AssignRoleAsync(int userId, int roleId, string? token)
