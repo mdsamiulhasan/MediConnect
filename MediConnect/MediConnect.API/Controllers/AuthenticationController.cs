@@ -164,6 +164,8 @@ public class AuthenticationController : ControllerBase
     [EnableRateLimiting("ForgotPassword")]
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequestVM request)
     {
+        _logger.LogInformation("Forgot password request received. ValidEmailFormat={ValidEmailFormat}.",
+            !string.IsNullOrWhiteSpace(request.Email) && new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(request.Email));
         if (!ModelState.IsValid)
         {
             return BadRequest(new AuthResponseVM

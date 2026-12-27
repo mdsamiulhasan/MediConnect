@@ -61,6 +61,7 @@ public class PasswordResetService
     {
         if (string.IsNullOrWhiteSpace(request.Email))
         {
+            _logger.LogInformation("Forgot password processing stopped: email input was empty.");
             return;
         }
 
@@ -71,8 +72,10 @@ public class PasswordResetService
 
         if (user == null)
         {
+            _logger.LogInformation("Forgot password active-user lookup completed. Found=false.");
             return;
         }
+        _logger.LogInformation("Forgot password active-user lookup completed. Found=true UserId={UserId}.", user.UserId);
 
         var nowUtc = DateTime.UtcNow;
         var otp = GenerateOtp();
@@ -90,6 +93,7 @@ public class PasswordResetService
 
         if (!tokenId.HasValue)
         {
+            _logger.LogInformation("Forgot password OTP creation returned no token. UserId={UserId} Reason=RateLimitedOrUserLockUnavailable.", user.UserId);
             return;
         }
 
@@ -101,6 +105,7 @@ public class PasswordResetService
                 otp,
                 _options.OtpExpiryMinutes,
                 cancellationToken);
+            _logger.LogInformation("Forgot password OTP SMTP send completed. UserId={UserId} Status=Success.", user.UserId);
 
             await TryAuditAsync(
                 user.UserId,
@@ -113,9 +118,7 @@ public class PasswordResetService
         }
         catch (Exception ex)
         {
-            _logger.LogError(
-                "Password reset OTP email could not be sent (error type: {ErrorType}).",
-                ex.GetType().Name);
+            _logger.LogError("Forgot password OTP SMTP send failed. UserId={UserId} ErrorType={ErrorType}.", user.UserId, ex.GetType().Name);
 
             try
             {

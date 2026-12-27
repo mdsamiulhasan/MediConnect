@@ -7,10 +7,12 @@ namespace MediConnect.API.Repositories.Authentication;
 public class PasswordResetRepository
 {
     private readonly DbConnectionFactory _connectionFactory;
+    private readonly ILogger<PasswordResetRepository> _logger;
 
-    public PasswordResetRepository(DbConnectionFactory connectionFactory)
+    public PasswordResetRepository(DbConnectionFactory connectionFactory, ILogger<PasswordResetRepository> logger)
     {
         _connectionFactory = connectionFactory;
+        _logger = logger;
     }
 
     public async Task<AppUser?> GetActiveUserByNormalizedEmailAsync(
@@ -19,6 +21,12 @@ public class PasswordResetRepository
     {
         using var connection = _connectionFactory.GetConnection();
         await connection.OpenAsync(cancellationToken);
+        using (var identityCommand = new SqlCommand("SELECT @@SERVERNAME, DB_NAME()", connection))
+        using (var identityReader = await identityCommand.ExecuteReaderAsync(cancellationToken))
+        {
+            if (await identityReader.ReadAsync(cancellationToken))
+                _logger.LogInformation("Password reset SQL connection opened. Server={SqlServer} Database={Database}.", identityReader.GetString(0), identityReader.GetString(1));
+        }
         return await GetActiveUserByNormalizedEmailAsync(connection, null, normalizedEmail, cancellationToken);
     }
 
@@ -49,8 +57,11 @@ ORDER BY UserId", connection, transaction);
         using var reader = await command.ExecuteReaderAsync(cancellationToken);
         if (!await reader.ReadAsync(cancellationToken))
         {
+            _logger.LogInformation("Password reset active-user lookup returned no eligible user.");
             return null;
         }
+
+        _logger.LogInformation("Password reset active-user lookup returned eligible user. UserId={UserId}.", reader.GetInt32(reader.GetOrdinal("UserId")));
 
         return new AppUser
         {
@@ -75,6 +86,7 @@ ORDER BY UserId", connection, transaction);
         int maxRequestsPerHour,
         CancellationToken cancellationToken)
     {
+        _logger.LogInformation("OTP creation entered. UserId={UserId}.", userId);
         using var connection = _connectionFactory.GetConnection();
         await connection.OpenAsync(cancellationToken);
         using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(cancellationToken);
@@ -120,6 +132,7 @@ THEN 1 ELSE 0 END", connection, transaction))
                 checkCommand.Parameters.AddWithValue("@MaxRequestsPerHour", maxRequestsPerHour);
 
                 var blocked = Convert.ToInt32(await checkCommand.ExecuteScalarAsync(cancellationToken)) == 1;
+                _logger.LogInformation("OTP cooldown/hourly limit check completed. UserId={UserId} Limited={Limited}.", userId, blocked);
                 if (blocked)
                 {
                     await transaction.RollbackAsync(CancellationToken.None);
@@ -175,13 +188,16 @@ VALUES
 
                 var result = await insertCommand.ExecuteScalarAsync(cancellationToken);
                 tokenId = Convert.ToInt64(result);
+                _logger.LogInformation("OTP insert executed. UserId={UserId} Inserted=true.", userId);
             }
 
             await transaction.CommitAsync(cancellationToken);
+            _logger.LogInformation("OTP transaction committed. UserId={UserId}.", userId);
             return tokenId;
         }
-        catch
+        catch (Exception ex)
         {
+            _logger.LogError("OTP creation database operation failed. UserId={UserId} ErrorType={ErrorType}.", userId, ex.GetType().Name);
             try { await transaction.RollbackAsync(CancellationToken.None); } catch { /* preserve original exception */ }
             throw;
         }
