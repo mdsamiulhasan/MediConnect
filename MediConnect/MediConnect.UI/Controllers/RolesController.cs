@@ -74,7 +74,7 @@ public class RolesController : Controller
         var (permissionsOk, permissions) = await _menuApi.GetRolePermissionsAsync(id, _session.GetAccessToken());
         if (!menusOk || !permissionsOk) return StatusCode(502);
         ViewBag.RoleId = id;
-        ViewBag.AssignedPermissions = permissions!.ToDictionary(p => p.MenuId);
+        ViewBag.AssignedMenuIds = permissions!.Where(p => p.CanView).Select(p => p.MenuId).ToHashSet();
         return View(menus!);
     }
 
@@ -112,10 +112,11 @@ public class RolesController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> SaveMenuPermissions(int id, List<RoleMenuGrantVM>? permissions)
+    public async Task<IActionResult> SaveMenuPermissions(int id, List<int>? menuIds)
     {
         var auth = EnsureAuth(); if (auth != null) return auth;
-        var ok = await _menuApi.SaveRolePermissionsAsync(id, permissions ?? new(), _session.GetAccessToken());
+        var grants = (menuIds ?? new()).Distinct().Select(menuId => new RoleMenuGrantVM { MenuId = menuId, CanView = true }).ToList();
+        var ok = await _menuApi.SaveRolePermissionsAsync(id, grants, _session.GetAccessToken());
         TempData[ok ? "SuccessMessage" : "ErrorMessage"] = ok
             ? "Role menu permissions saved."
             : "Unable to save role menu permissions. Check whether Super Admin restrictions prevent the requested change.";

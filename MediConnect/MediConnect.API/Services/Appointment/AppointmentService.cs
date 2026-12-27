@@ -15,6 +15,7 @@ public class AppointmentService
     private readonly AppointmentRepository _appointmentRepository;
     private readonly AppointmentRequestRepository _appointmentRequestRepository;
     private readonly UserRoleRepository _userRoleRepository;
+    private readonly RoleMenuPermissionRepository _roleMenuPermissionRepository;
     private readonly DoctorProfileRepository _doctorProfileRepository;
     private readonly PatientRepository _patientRepository;
     private readonly NotificationService _notifications;
@@ -24,6 +25,7 @@ public class AppointmentService
         AppointmentRepository appointmentRepository,
         AppointmentRequestRepository appointmentRequestRepository,
         UserRoleRepository userRoleRepository,
+        RoleMenuPermissionRepository roleMenuPermissionRepository,
         DoctorProfileRepository doctorProfileRepository,
         PatientRepository patientRepository,
         NotificationService notifications,
@@ -32,6 +34,7 @@ public class AppointmentService
         _appointmentRepository = appointmentRepository;
         _appointmentRequestRepository = appointmentRequestRepository;
         _userRoleRepository = userRoleRepository;
+        _roleMenuPermissionRepository = roleMenuPermissionRepository;
         _doctorProfileRepository = doctorProfileRepository;
         _patientRepository = patientRepository;
         _notifications = notifications;
@@ -47,8 +50,8 @@ public class AppointmentService
 
     public async Task<List<AppointmentVM>> GetAllAsync(int callerUserId, string? status = null)
     {
-        var roles = await _userRoleRepository.GetUserRolesAsync(callerUserId);
-        if (!IsSuperAdmin(roles)) throw new UnauthorizedAccessException("Only Super Admin can view all appointments.");
+        if (!await _roleMenuPermissionRepository.HasMenuPermissionAsync(callerUserId, "APPOINTMENTS", "VIEW"))
+            throw new UnauthorizedAccessException("Appointment view permission is required.");
         var list = await _appointmentRepository.GetAllAsync(status);
         return list.Select(Map).ToList();
     }
@@ -69,8 +72,8 @@ public class AppointmentService
         int page = 1,
         int pageSize = 0)
     {
-        var roles = await _userRoleRepository.GetUserRolesAsync(callerUserId);
-        if (!IsSuperAdmin(roles)) throw new UnauthorizedAccessException("Only Super Admin can view all appointments.");
+        if (!await _roleMenuPermissionRepository.HasMenuPermissionAsync(callerUserId, "APPOINTMENTS", "VIEW"))
+            throw new UnauthorizedAccessException("Appointment view permission is required.");
 
         var filter = BuildFilter(status, dateFilter, fromDate, toDate, search, sortBy, sortDir, page, pageSize);
         var result = await _appointmentRepository.GetFilteredAsync(filter);
@@ -272,7 +275,7 @@ public class AppointmentService
         var appt = await _appointmentRepository.GetByIdAsync(id);
         if (appt == null) return null;
 
-        if (IsSuperAdmin(roles)) return Map(appt);
+        if (IsSuperAdmin(roles) || await _roleMenuPermissionRepository.HasMenuPermissionAsync(callerUserId, "APPOINTMENTS", "VIEW")) return Map(appt);
 
         if (IsPatient(roles))
         {
@@ -340,6 +343,7 @@ public class AppointmentService
             return (true, "Appointment status is already up to date.");
 
         var isSuperAdmin = IsSuperAdmin(roles);
+        var canManageAppointments = await _roleMenuPermissionRepository.HasMenuPermissionAsync(callerUserId, "APPOINTMENTS", "EDIT");
         var isDoctor = IsDoctor(roles);
         var isPatient = IsPatient(roles);
 
@@ -358,7 +362,7 @@ public class AppointmentService
             else if (appt.AppointmentStatus == "Confirmed" && (normalizedStatus == "Completed" || normalizedStatus == "NoShow" || normalizedStatus == "Cancelled")) { }
             else return (false, "Invalid status transition for Doctor.");
         }
-        else if (!isSuperAdmin)
+        else if (!isSuperAdmin && !canManageAppointments)
         {
             return (false, "Not allowed.");
         }

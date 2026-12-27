@@ -59,6 +59,8 @@ public class MenuAdminApiClient
         }
         foreach (var selection in selected.Values)
         {
+            // The current role assignment UI treats an assigned menu as full CRUD access.
+            selection.CanView = true; selection.CanAdd = true; selection.CanEdit = true; selection.CanDelete = true; selection.CanExport = true;
             var row = existing.FirstOrDefault(x => x.MenuId == selection.MenuId);
             if (row == null)
             {
