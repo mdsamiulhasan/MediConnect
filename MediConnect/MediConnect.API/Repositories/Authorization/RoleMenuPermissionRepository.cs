@@ -308,24 +308,26 @@ ORDER BY ISNULL(m.ParentMenuId, m.MenuId), m.SortOrder, m.MenuName", connection)
 
         command.Parameters.AddWithValue("@UserId", userId);
 
-        using var reader = await command.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
+        using (var reader = await command.ExecuteReaderAsync())
         {
-            menus.Add(new UserMenuVM
+            while (await reader.ReadAsync())
             {
-                MenuId = reader.GetInt32(reader.GetOrdinal("MenuId")),
-                ParentMenuId = reader.IsDBNull(reader.GetOrdinal("ParentMenuId")) ? null : reader.GetInt32(reader.GetOrdinal("ParentMenuId")),
-                MenuName = reader.GetString(reader.GetOrdinal("MenuName")),
-                MenuCode = reader.GetString(reader.GetOrdinal("MenuCode")),
-                MenuUrl = reader.IsDBNull(reader.GetOrdinal("MenuUrl")) ? null : reader.GetString(reader.GetOrdinal("MenuUrl")),
-                Icon = reader.IsDBNull(reader.GetOrdinal("Icon")) ? null : reader.GetString(reader.GetOrdinal("Icon")),
-                SortOrder = reader.GetInt32(reader.GetOrdinal("SortOrder")),
-                CanView = reader.GetBoolean(reader.GetOrdinal("CanView")),
-                CanAdd = reader.GetBoolean(reader.GetOrdinal("CanAdd")),
-                CanEdit = reader.GetBoolean(reader.GetOrdinal("CanEdit")),
-                CanDelete = reader.GetBoolean(reader.GetOrdinal("CanDelete")),
-                CanExport = reader.GetBoolean(reader.GetOrdinal("CanExport"))
-            });
+                menus.Add(new UserMenuVM
+                {
+                    MenuId = reader.GetInt32(reader.GetOrdinal("MenuId")),
+                    ParentMenuId = reader.IsDBNull(reader.GetOrdinal("ParentMenuId")) ? null : reader.GetInt32(reader.GetOrdinal("ParentMenuId")),
+                    MenuName = reader.GetString(reader.GetOrdinal("MenuName")),
+                    MenuCode = reader.GetString(reader.GetOrdinal("MenuCode")),
+                    MenuUrl = reader.IsDBNull(reader.GetOrdinal("MenuUrl")) ? null : reader.GetString(reader.GetOrdinal("MenuUrl")),
+                    Icon = reader.IsDBNull(reader.GetOrdinal("Icon")) ? null : reader.GetString(reader.GetOrdinal("Icon")),
+                    SortOrder = reader.GetInt32(reader.GetOrdinal("SortOrder")),
+                    CanView = reader.GetBoolean(reader.GetOrdinal("CanView")),
+                    CanAdd = reader.GetBoolean(reader.GetOrdinal("CanAdd")),
+                    CanEdit = reader.GetBoolean(reader.GetOrdinal("CanEdit")),
+                    CanDelete = reader.GetBoolean(reader.GetOrdinal("CanDelete")),
+                    CanExport = reader.GetBoolean(reader.GetOrdinal("CanExport"))
+                });
+            }
         }
 
         using (var individualCommand = new SqlCommand(@"
