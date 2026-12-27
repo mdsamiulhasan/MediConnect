@@ -302,7 +302,7 @@ WHERE AppointmentId = @AppointmentId", conn, tx);
         using var create = new SqlCommand(@"
 INSERT INTO dbo.DoctorChambers (DoctorId, ChamberName, Address, IsActive, CreatedAt)
 OUTPUT INSERTED.ChamberId
-VALUES (@DoctorId, N'Main Chamber', N'Address not set', 1, SYSUTCDATETIME())", conn, tx);
+VALUES (@DoctorId, N'Main Chamber', N'Ibn Sina Diagnostic and Consultation Centre Lalbagh Ltd.', 1, SYSUTCDATETIME())", conn, tx);
         create.Parameters.AddWithValue("@DoctorId", doctorId);
         return Convert.ToInt32(await create.ExecuteScalarAsync());
     }

@@ -35,7 +35,7 @@
     var chamberPhone = !string.IsNullOrWhiteSpace(primaryChamber?.ContactNumber) ? primaryChamber!.ContactNumber! : phone;
     var chamberPhoneHref = "tel:" + new string(chamberPhone.Where(c => char.IsDigit(c) || c == '+').ToArray());
     var chamberMap = !string.IsNullOrWhiteSpace(primaryChamber?.MapUrl) ? primaryChamber!.MapUrl! : "https://www.google.com/maps?q=NITOR+Sher-E-Bangla+Nagar+Dhaka&output=embed";
-    var heroMeta = qualifications.Count > 0 ? string.Join(", ", qualifications.Take(2)) : "MBBS, FCPS (Orth), MS (Orth), FACS (USA)";
+    var heroMeta = qualifications.Count > 0 ? string.Join(", ", qualifications.Take(2)) : "MBBS, FCPS (Orth), MS (Orth),FICS(Ortho) FACS (USA)";
     ViewData["Title"] = doctorName + " | Doctor Portfolio";
     var apiBase = (Configuration["ApiSettings:BaseUrl"] ?? "http://localhost:5042/").TrimEnd('/');
 }
@@ -2445,6 +2445,220 @@
                     font-size: 1.15rem;
                 }
             }
+            /* Menu Bar Enhancement (All Modes + Dark Mode UX) */
+            .site-header {
+                background: rgba(255, 255, 255, .88);
+                backdrop-filter: blur(14px) saturate(160%);
+                -webkit-backdrop-filter: blur(14px) saturate(160%);
+                border-bottom: 1px solid rgba(15, 23, 42, .08);
+                transition: background-color .25s ease, box-shadow .25s ease, border-color .25s ease;
+            }
+
+            .site-header.scrolled {
+                background: rgba(255, 255, 255, .95);
+                box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+            }
+
+            .navbar-brand {
+                transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+            }
+
+            .navbar-brand:hover {
+                transform: scale(1.03);
+            }
+
+            .navbar .navbar-nav {
+                gap: .15rem;
+            }
+
+            .navbar .nav-link {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+                padding: .48rem .72rem !important;
+                border-radius: 10px;
+                color: #334155;
+                font-weight: 500;
+                transform-origin: center;
+                transition: transform .2s cubic-bezier(.22, 1, .36, 1),
+                            color .2s ease,
+                            background-color .2s ease,
+                            box-shadow .2s ease;
+                will-change: transform;
+            }
+
+            .navbar .nav-link::after {
+                content: "";
+                position: absolute;
+                left: 50%;
+                bottom: 4px;
+                width: 0;
+                height: 2px;
+                border-radius: 999px;
+                background: linear-gradient(90deg, var(--primary-color), var(--teal));
+                transform: translateX(-50%);
+                transition: width .22s cubic-bezier(.22, 1, .36, 1);
+                pointer-events: none;
+            }
+
+            .navbar .nav-link:hover,
+            .navbar .nav-link:focus-visible {
+                color: var(--primary-color);
+                background: rgba(var(--primary-rgb), .08);
+                transform: scale(1.07) translateY(-1px);
+                box-shadow: 0 4px 12px rgba(var(--primary-rgb), .12);
+                outline: none;
+            }
+
+            .navbar .nav-link:hover::after,
+            .navbar .nav-link.active::after {
+                width: calc(100% - 1.1rem);
+            }
+
+            .navbar .nav-link.active {
+                color: var(--primary-color);
+                background: rgba(var(--primary-rgb), .09);
+                font-weight: 600;
+            }
+
+            .home-theme-btn {
+                border-radius: 10px;
+                transition: transform .2s cubic-bezier(.22, 1, .36, 1),
+                            color .2s ease,
+                            background-color .2s ease,
+                            border-color .2s ease,
+                            box-shadow .2s ease;
+            }
+
+            .home-theme-btn:hover,
+            .home-theme-btn:focus-visible {
+                transform: scale(1.08) translateY(-1px);
+                box-shadow: 0 6px 16px rgba(var(--primary-rgb), .18);
+                outline: none;
+            }
+
+            .nav-cta {
+                transition: transform .2s cubic-bezier(.22, 1, .36, 1),
+                            box-shadow .2s ease,
+                            background-color .2s ease !important;
+            }
+
+            .nav-cta:hover,
+            .nav-cta:focus-visible {
+                transform: scale(1.06) translateY(-1px);
+                box-shadow: 0 10px 22px rgba(var(--primary-rgb), .28);
+            }
+
+            /* Dark Mode: Crisp high-contrast glass navbar */
+            html[data-theme="dark"] .site-header {
+                background: rgba(11, 18, 32, .86);
+                border-bottom: 1px solid rgba(148, 163, 184, .18);
+                box-shadow: 0 4px 20px rgba(0, 0, 0, .28);
+            }
+
+            html[data-theme="dark"] .site-header.scrolled {
+                background: rgba(11, 18, 32, .94);
+                border-bottom-color: rgba(148, 163, 184, .26);
+                box-shadow: 0 12px 32px rgba(0, 0, 0, .42);
+            }
+
+            html[data-theme="dark"] .navbar-brand .brand-mark {
+                color: #f1f5f9;
+            }
+
+            html[data-theme="dark"] .navbar-brand .brand-sub {
+                color: #94a3b8;
+            }
+
+            html[data-theme="dark"] .navbar .nav-link {
+                color: #e2e8f0;
+            }
+
+            html[data-theme="dark"] .navbar .nav-link::after {
+                background: linear-gradient(90deg, #60a5fa, #2dd4bf);
+            }
+
+            html[data-theme="dark"] .navbar .nav-link:hover,
+            html[data-theme="dark"] .navbar .nav-link:focus-visible {
+                color: #ffffff;
+                background: rgba(var(--primary-rgb), .26);
+                box-shadow: inset 0 0 0 1px rgba(148, 163, 184, .28), 0 6px 18px rgba(var(--primary-rgb), .28);
+            }
+
+            html[data-theme="dark"] .navbar .nav-link.active {
+                color: #ffffff;
+                background: rgba(var(--primary-rgb), .24);
+                box-shadow: inset 0 0 0 1px rgba(148, 163, 184, .22);
+            }
+
+            html[data-theme="dark"] .home-theme-btn {
+                background: rgba(30, 41, 59, .85);
+                border-color: rgba(148, 163, 184, .3);
+                color: #e2e8f0;
+            }
+
+            html[data-theme="dark"] .home-theme-btn:hover,
+            html[data-theme="dark"] .home-theme-btn:focus-visible {
+                background: rgba(var(--primary-rgb), .28);
+                border-color: rgba(148, 163, 184, .45);
+                color: #ffffff;
+                box-shadow: 0 6px 18px rgba(var(--primary-rgb), .28);
+            }
+
+            html[data-theme="dark"] .navbar-toggler {
+                background: rgba(30, 41, 59, .75);
+                border-color: rgba(148, 163, 184, .32);
+            }
+
+            /* Blue theme harmony */
+            html[data-theme="blue"] .site-header {
+                background: rgba(247, 251, 255, .9);
+                border-bottom-color: rgba(var(--primary-rgb), .14);
+            }
+
+            /* Keep collapsed mobile menu tidy without horizontal overflow */
+            @@media (max-width: 1399.98px) {
+                .navbar .navbar-collapse {
+                    margin-top: .65rem;
+                    padding: .75rem;
+                    border-radius: 14px;
+                    background: rgba(255, 255, 255, .98);
+                    border: 1px solid var(--border-color);
+                    box-shadow: 0 14px 30px rgba(15, 23, 42, .12);
+                }
+
+                html[data-theme="dark"] .navbar .navbar-collapse {
+                    background: rgba(15, 23, 42, .98);
+                    border-color: rgba(148, 163, 184, .24);
+                    box-shadow: 0 18px 36px rgba(0, 0, 0, .5);
+                }
+
+                .navbar .nav-link:hover,
+                .navbar .nav-link:focus-visible {
+                    transform: scale(1.02) translateX(4px);
+                }
+
+                .navbar .nav-link::after {
+                    display: none;
+                }
+            }
+
+            @@media (prefers-reduced-motion: reduce) {
+                .navbar-brand,
+                .navbar .nav-link,
+                .navbar .nav-link::after,
+                .home-theme-btn,
+                .nav-cta {
+                    transition: none !important;
+                }
+                .navbar-brand:hover,
+                .navbar .nav-link:hover,
+                .navbar .nav-link:focus-visible,
+                .home-theme-btn:hover,
+                .nav-cta:hover {
+                    transform: none !important;
+                }
+            }
     </style>
 </head>
 <body>
@@ -2581,7 +2795,7 @@
                         <a href="#about" class="btn btn-outline-brand"><i class="bi bi-person-lines-fill me-2"></i>View Profile</a>
                     </div>
                     <div class="hero-stats">
-                        <div class="hero-stat"><div class="num">12+</div><div class="label">Years Experience</div></div>
+                        <div class="hero-stat"><div class="num">17+</div><div class="label">Years Experience</div></div>
                         <div class="hero-stat"><div class="num">15k+</div><div class="label">Patients Treated</div></div>
                         <div class="hero-stat"><div class="num">98%</div><div class="label">Patient Satisfaction</div></div>
                     </div>
@@ -2592,7 +2806,7 @@
                             <img class="hero-photo" src="@profileImage" alt="@doctorName, @designation" />
                         </div>
                         <div class="floating-card experience">
-                            <p class="big"><i class="bi bi-shield-check text-success me-1"></i> 12+ Years</p>
+                            <p class="big"><i class="bi bi-shield-check text-success me-1"></i> 17+ Years</p>
                             <p class="small">Clinical Excellence</p>
                         </div>
                         <div class="floating-card rating">
@@ -2622,7 +2836,7 @@
                     <p class="text-muted mb-4">@bio</p>
                     <div class="row g-3 mb-4">
                         <div class="col-sm-6"><div class="info-pill"><div class="k">Name</div><div class="v">@doctorName</div></div></div>
-                        <div class="col-sm-6"><div class="info-pill"><div class="k">Degree</div><div class="v">@(qualifications.Count > 0 ? string.Join(", ", qualifications.Take(3)) : "MBBS, FCPS (Orth), MS (Orth), FACS (USA)")</div></div></div>
+                        <div class="col-sm-6"><div class="info-pill"><div class="k">Degree</div><div class="v">@(qualifications.Count > 0 ? string.Join(", ", qualifications.Take(3)) : "MBBS, FCPS (Orth), MS (Orth),FICS(Ortho), FACS (USA)")</div></div></div>
                         <div class="col-sm-6"><div class="info-pill"><div class="k">Designation</div><div class="v">@designation</div></div></div>
                         <div class="col-sm-6"><div class="info-pill"><div class="k">Working Place</div><div class="v">@(chambers.Count > 0 ? chamberName : "NITOR, Dhaka")</div></div></div>
                         <div class="col-sm-6"><div class="info-pill"><div class="k">Contact</div><div class="v"><a href="@phoneHref" class="text-decoration-none" style="color:inherit;">@phone</a></div></div></div>
@@ -2664,7 +2878,8 @@
                             <div class="timeline-item"><div class="time">2009</div><h3>MBBS</h3><p>Mymensingh Medical College, Mymensingh - Dhaka University. Result: Passed.</p></div>
                             <div class="timeline-item"><div class="time">2018</div><h3>MS (Orthopaedics)</h3><p>NITOR, Dhaka - Bangabandhu Sheikh Mujib Medical University (BSMMU). Result: Passed.</p></div>
                             <div class="timeline-item"><div class="time">2021</div><h3>FCPS (Orthopaedics)</h3><p>Bangladesh College of Physicians & Surgeons (BCPS). Result: Passed.</p></div>
-                            <div class="timeline-item"><div class="time">2022</div><h3>FACS (USA)</h3><p>American College of Surgeons (ACS). Honours.</p></div>
+                            <div class="timeline-item"><div class="time">2022</div><h3>FACS (USA)</h3><p>American College of Surgeons (ACS). Hon.</p></div>
+                            <div class="timeline-item"><div class="time">2026</div><h3>FICS (USA)</h3><p>International College of Surgeons (ICS). Hon.</p></div>
                         }
                     </div>
                 </div>
