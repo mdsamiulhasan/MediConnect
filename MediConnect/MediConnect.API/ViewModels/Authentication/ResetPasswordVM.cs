@@ -10,7 +10,8 @@ public class ResetPasswordVM
     public string Email { get; set; } = string.Empty;
 
     [Required]
-    public string Token { get; set; } = string.Empty;
+    [StringLength(512)]
+    public string ResetAuthToken { get; set; } = string.Empty;
 
     [Required]
     [StringLength(100, MinimumLength = 6)]

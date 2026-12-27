@@ -6,10 +6,12 @@ using MediConnect.API.Services.Authentication;
 using MediConnect.API.Services.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -80,6 +82,30 @@ builder.Configuration.GetSection("LoginLockout").Bind(loginLockoutOptions);
 builder.Services.AddSingleton(loginLockoutOptions);
 builder.Services.AddScoped<LoginRepository>();
 builder.Services.AddScoped<LoginService>();
+
+// ==========================================
+// 5b. Password Reset & Email Services
+// ==========================================
+var passwordResetOptions = new PasswordResetOptions();
+builder.Configuration.GetSection("PasswordReset").Bind(passwordResetOptions);
+
+if (passwordResetOptions.OtpExpiryMinutes <= 0
+    || passwordResetOptions.ResetAuthorizationExpiryMinutes <= 0
+    || passwordResetOptions.MaxOtpAttempts <= 0
+    || passwordResetOptions.RequestCooldownSeconds < 0
+    || passwordResetOptions.MaxRequestsPerEmailPerHour <= 0)
+{
+    throw new InvalidOperationException("PasswordReset settings are invalid.");
+}
+
+var emailSettings = new EmailSettings();
+builder.Configuration.GetSection("EmailSettings").Bind(emailSettings);
+
+builder.Services.AddSingleton(passwordResetOptions);
+builder.Services.AddSingleton(emailSettings);
+builder.Services.AddScoped<PasswordResetRepository>();
+builder.Services.AddScoped<EmailService>();
+builder.Services.AddScoped<PasswordResetService>();
 
 // ==========================================
 // 6. Role & Permission Services
@@ -224,6 +250,58 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 // ==========================================
+// 6b. Password reset rate limiting (per client IP)
+// ==========================================
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("ForgotPassword", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(15),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    options.AddPolicy("VerifyPasswordResetOtp", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(15),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    options.AddPolicy("ResetPassword", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(15),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        context.HttpContext.Response.ContentType = "application/json";
+        await context.HttpContext.Response.WriteAsJsonAsync(new
+        {
+            success = false,
+            message = "Too many password reset requests. Please try again later."
+        }, cancellationToken);
+    };
+});
+
+// ==========================================
 // 5. CORS Configuration
 // ==========================================
 builder.Services.AddCors(options =>
@@ -281,6 +359,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowUI");
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

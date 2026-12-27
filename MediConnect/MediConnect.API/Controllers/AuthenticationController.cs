@@ -2,6 +2,7 @@ using MediConnect.API.Services.Authentication;
 using MediConnect.API.ViewModels.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace MediConnect.API.Controllers;
@@ -13,15 +14,21 @@ public class AuthenticationController : ControllerBase
     private readonly RegistrationService _registrationService;
     private readonly LoginService _loginService;
     private readonly RefreshTokenService _refreshTokenService;
+    private readonly PasswordResetService _passwordResetService;
+    private readonly ILogger<AuthenticationController> _logger;
 
     public AuthenticationController(
         RegistrationService registrationService,
         LoginService loginService,
-        RefreshTokenService refreshTokenService)
+        RefreshTokenService refreshTokenService,
+        PasswordResetService passwordResetService,
+        ILogger<AuthenticationController> logger)
     {
         _registrationService = registrationService;
         _loginService = loginService;
         _refreshTokenService = refreshTokenService;
+        _passwordResetService = passwordResetService;
+        _logger = logger;
     }
 
     [HttpPost("register")]
@@ -151,6 +158,161 @@ public class AuthenticationController : ControllerBase
         {
             message = "Super Admin access granted."
         });
+    }
+
+    [HttpPost("forgot-password")]
+    [EnableRateLimiting("ForgotPassword")]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequestVM request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(new AuthResponseVM
+            {
+                Success = false,
+                Message = "Please enter a valid email address."
+            });
+        }
+
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+        try
+        {
+            await _passwordResetService.RequestPasswordResetAsync(
+                request,
+                ipAddress,
+                HttpContext.RequestAborted);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                "Forgot password request failed (error type: {ErrorType}).",
+                ex.GetType().Name);
+
+            return StatusCode(StatusCodes.Status500InternalServerError, new AuthResponseVM
+            {
+                Success = false,
+                Message = "Unable to process password reset request right now."
+            });
+        }
+
+        return Ok(new AuthResponseVM
+        {
+            Success = true,
+            Message = PasswordResetService.GenericForgotPasswordMessage,
+            Data = new
+            {
+                expiresInSeconds = _passwordResetService.OtpExpirySeconds,
+                resendCooldownSeconds = _passwordResetService.ResendCooldownSeconds
+            }
+        });
+    }
+
+    [HttpPost("verify-password-reset-otp")]
+    [EnableRateLimiting("VerifyPasswordResetOtp")]
+    public async Task<IActionResult> VerifyPasswordResetOtp([FromBody] VerifyPasswordResetOtpVM request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(new AuthResponseVM
+            {
+                Success = false,
+                Message = "Please enter a valid email address and 6-digit verification code."
+            });
+        }
+
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+        try
+        {
+            var result = await _passwordResetService.VerifyOtpAsync(
+                request,
+                ipAddress,
+                HttpContext.RequestAborted);
+
+            if (result.Success)
+            {
+                return Ok(new AuthResponseVM
+                {
+                    Success = true,
+                    Message = result.Message,
+                    Data = new
+                    {
+                        resetAuthToken = result.ResetAuthToken,
+                        expiresInSeconds = result.ExpiresInSeconds
+                    }
+                });
+            }
+
+            return BadRequest(new AuthResponseVM
+            {
+                Success = false,
+                Message = result.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                "Verify password reset OTP request failed (error type: {ErrorType}).",
+                ex.GetType().Name);
+
+            return StatusCode(StatusCodes.Status500InternalServerError, new AuthResponseVM
+            {
+                Success = false,
+                Message = "Unable to verify the verification code right now. Please try again later."
+            });
+        }
+    }
+
+    [HttpPost("reset-password")]
+    [EnableRateLimiting("ResetPassword")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordVM request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(new AuthResponseVM
+            {
+                Success = false,
+                Message = "Validation failed.",
+                Data = ModelState
+            });
+        }
+
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+        try
+        {
+            var result = await _passwordResetService.ResetPasswordAsync(
+                request,
+                ipAddress,
+                HttpContext.RequestAborted);
+
+            if (result.Success)
+            {
+                return Ok(new AuthResponseVM
+                {
+                    Success = true,
+                    Message = result.Message
+                });
+            }
+
+            return BadRequest(new AuthResponseVM
+            {
+                Success = false,
+                Message = result.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                "Reset password request failed (error type: {ErrorType}).",
+                ex.GetType().Name);
+
+            return StatusCode(StatusCodes.Status500InternalServerError, new AuthResponseVM
+            {
+                Success = false,
+                Message = "Unable to reset password right now. Please try again later."
+            });
+        }
     }
 
     [HttpPost("refresh")]

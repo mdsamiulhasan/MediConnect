@@ -13,4 +13,12 @@ public class PasswordResetToken
     public DateTime? UsedAt { get; set; }
 
     public DateTime CreatedAt { get; set; }
+
+    public int FailedAttempts { get; set; }
+
+    public DateTime? VerifiedAt { get; set; }
+
+    public string? ResetAuthTokenHash { get; set; }
+
+    public DateTime? ResetAuthTokenExpiresAt { get; set; }
 }

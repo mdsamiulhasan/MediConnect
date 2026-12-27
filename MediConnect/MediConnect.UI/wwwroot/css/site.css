@@ -513,6 +513,7 @@ a:hover { color: var(--primary-hover-color); }
   border-radius: 0.9rem;
   background: var(--card-bg);
 }
+.login-card.auth-card-wide { max-width: 480px; }
 .login-brand { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.75rem; }
 .login-logo {
   display: inline-flex;
@@ -524,6 +525,68 @@ a:hover { color: var(--primary-hover-color); }
   background: var(--primary-soft);
   color: var(--primary-color);
   font-size: 1.5rem;
+}
+.login-card .password-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+}
+.login-card .password-toggle:focus-visible {
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--primary-color) 25%, transparent);
+}
+.login-card .otp-input {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.55em;
+  padding-left: calc(0.75rem + 0.55em);
+  font-variant-numeric: tabular-nums;
+}
+.login-card .otp-email-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.65rem;
+  background: var(--surface-muted-bg);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.login-card .otp-email-chip i {
+  flex: 0 0 auto;
+  color: var(--primary-color);
+  font-size: 1.05rem;
+}
+.login-card .otp-email-chip strong {
+  color: var(--text-primary);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.login-card .otp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.55rem;
+  background: var(--primary-soft);
+}
+.login-card .otp-meta strong {
+  font-variant-numeric: tabular-nums;
+}
+.login-card .btn:disabled {
+  opacity: 0.65;
+}
+@media (max-width: 420px) {
+  .login-page { padding: 1rem 0; }
+  .login-card .otp-input {
+    font-size: 1.3rem;
+    letter-spacing: 0.4em;
+    padding-left: calc(0.75rem + 0.4em);
+  }
 }
 
 /* ---------- Dashboard (existing) ---------- */

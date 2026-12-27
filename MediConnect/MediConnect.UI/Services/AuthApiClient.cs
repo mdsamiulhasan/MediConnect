@@ -87,6 +87,280 @@ public class AuthApiClient
         }
     }
 
+    public async Task<(bool Success, string Message, int ExpiresInSeconds, int ResendCooldownSeconds)> ForgotPasswordAsync(
+        string email,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync(
+                "/api/auth/forgot-password",
+                new { email },
+                cancellationToken);
+
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            var message = ExtractMessage(body);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var (expiresInSeconds, resendCooldownSeconds) = ExtractResetTiming(body);
+                return (
+                    true,
+                    string.IsNullOrWhiteSpace(message)
+                        ? "If an account with that email exists, a 6-digit verification code has been sent."
+                        : message,
+                    expiresInSeconds,
+                    resendCooldownSeconds);
+            }
+
+            return (
+                false,
+                string.IsNullOrWhiteSpace(message)
+                    ? "Unable to process password reset request. Please try again later."
+                    : message,
+                0,
+                0);
+        }
+        catch (OperationCanceledException)
+        {
+            return (false, "The password reset request timed out. Please try again.", 0, 0);
+        }
+        catch (HttpRequestException exception)
+        {
+            _logger.LogError(
+                "Forgot password API request failed (error type: {ErrorType}).",
+                exception.GetType().Name);
+            return (false, "Unable to reach the authentication service.", 0, 0);
+        }
+    }
+
+    public async Task<(bool Success, string Message, string ResetAuthToken, int ExpiresInSeconds)> VerifyPasswordResetOtpAsync(
+        string email,
+        string otp,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync(
+                "/api/auth/verify-password-reset-otp",
+                new { email, otp },
+                cancellationToken);
+
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            var message = ExtractMessage(body);
+            var resetAuthToken = string.Empty;
+            var expiresInSeconds = 600;
+            var successFlag = response.IsSuccessStatusCode;
+
+            if (!string.IsNullOrWhiteSpace(body))
+            {
+                try
+                {
+                    using var document = JsonDocument.Parse(body);
+                    var root = document.RootElement;
+
+                    if (!root.TryGetProperty("success", out var successElement)
+                        || successElement.ValueKind != JsonValueKind.True)
+                    {
+                        successFlag = false;
+                    }
+
+                    if (root.TryGetProperty("data", out var data)
+                        && data.ValueKind == JsonValueKind.Object)
+                    {
+                        resetAuthToken = GetString(data, "resetAuthToken");
+                        var expires = GetInt32(data, "expiresInSeconds");
+                        if (expires > 0)
+                        {
+                            expiresInSeconds = expires;
+                        }
+                    }
+                }
+                catch (JsonException)
+                {
+                    successFlag = false;
+                }
+            }
+            else
+            {
+                successFlag = false;
+            }
+
+            if (successFlag && !string.IsNullOrWhiteSpace(resetAuthToken))
+            {
+                return (
+                    true,
+                    string.IsNullOrWhiteSpace(message) ? "Verification successful." : message,
+                    resetAuthToken,
+                    expiresInSeconds);
+            }
+
+            return (
+                false,
+                string.IsNullOrWhiteSpace(message)
+                    ? "Invalid or expired verification code. Please try again or request a new code."
+                    : message,
+                string.Empty,
+                0);
+        }
+        catch (OperationCanceledException)
+        {
+            return (false, "The verification request timed out. Please try again.", string.Empty, 0);
+        }
+        catch (HttpRequestException exception)
+        {
+            _logger.LogError(
+                "Verify password reset OTP API request failed (error type: {ErrorType}).",
+                exception.GetType().Name);
+            return (false, "Unable to reach the authentication service.", string.Empty, 0);
+        }
+    }
+
+    public async Task<(bool Success, string Message)> ResetPasswordAsync(
+        string email,
+        string resetAuthToken,
+        string newPassword,
+        string confirmNewPassword,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync(
+                "/api/auth/reset-password",
+                new { email, resetAuthToken, newPassword, confirmNewPassword },
+                cancellationToken);
+
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            var message = ExtractMessage(body);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return (true, string.IsNullOrWhiteSpace(message)
+                    ? "Your password has been reset successfully. Please sign in with your new password."
+                    : message);
+            }
+
+            return (false, string.IsNullOrWhiteSpace(message)
+                ? "This password reset session is invalid or has expired. Please verify a new code."
+                : message);
+        }
+        catch (OperationCanceledException)
+        {
+            return (false, "The password reset request timed out. Please try again.");
+        }
+        catch (HttpRequestException exception)
+        {
+            _logger.LogError(
+                "Reset password API request failed (error type: {ErrorType}).",
+                exception.GetType().Name);
+            return (false, "Unable to reach the authentication service.");
+        }
+    }
+
+    private static (int ExpiresInSeconds, int ResendCooldownSeconds) ExtractResetTiming(string body)
+    {
+        var expiresInSeconds = 300;
+        var resendCooldownSeconds = 60;
+
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return (expiresInSeconds, resendCooldownSeconds);
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (root.TryGetProperty("data", out var data)
+                && data.ValueKind == JsonValueKind.Object)
+            {
+                var expires = GetInt32(data, "expiresInSeconds");
+                if (expires > 0)
+                {
+                    expiresInSeconds = expires;
+                }
+
+                if (data.TryGetProperty("resendCooldownSeconds", out var cooldownElement)
+                    && cooldownElement.ValueKind == JsonValueKind.Number
+                    && cooldownElement.TryGetInt32(out var cooldown)
+                    && cooldown >= 0)
+                {
+                    resendCooldownSeconds = cooldown;
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            // Fall back to the configured defaults.
+        }
+
+        return (expiresInSeconds, resendCooldownSeconds);
+    }
+
+    private static string ExtractMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return string.Empty;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+
+            if (root.TryGetProperty("message", out var message)
+                && message.ValueKind == JsonValueKind.String)
+            {
+                var text = message.GetString();
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    return text;
+                }
+            }
+
+            if (root.TryGetProperty("errors", out var errors)
+                && errors.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var property in errors.EnumerateObject())
+                {
+                    if (property.Value.ValueKind != JsonValueKind.Array)
+                    {
+                        continue;
+                    }
+
+                    foreach (var item in property.Value.EnumerateArray())
+                    {
+                        if (item.ValueKind == JsonValueKind.String)
+                        {
+                            var text = item.GetString();
+                            if (!string.IsNullOrWhiteSpace(text))
+                            {
+                                return text;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (root.TryGetProperty("title", out var title)
+                && title.ValueKind == JsonValueKind.String)
+            {
+                var text = title.GetString();
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    return text;
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            // Fall back to the caller's generic message.
+        }
+
+        return string.Empty;
+    }
+
     private static string GetString(JsonElement element, string propertyName)
     {
         return element.TryGetProperty(propertyName, out var value)
